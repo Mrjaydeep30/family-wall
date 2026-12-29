@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Family Wall — Mission Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #FAF6F0;
+      --card-bg: #FFFFFF;
+      --ink: #1B2A4A;
+      --accent: #D9531E;
+      --accent-soft: #F7B733;
+      --teal: #1E6B7B;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(255, 214, 180, 0.45) 0%, transparent 40%),
+        radial-gradient(circle at 88% 20%, rgba(186, 224, 245, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(255, 232, 195, 0.35) 0%, transparent 45%),
+        radial-gradient(rgba(27, 42, 74, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(217, 83, 30, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 92px 92px;
+      background-position: 0 0, 0 0, 0 0, 0 0, 28px 28px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body.space-night {
+      background-color: #0D152B;
+      background-image:
+        radial-gradient(circle at 18% 18%, rgba(56, 102, 184, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 82% 22%, rgba(130, 71, 181, 0.22) 0%, transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.75) 1px, transparent 1px),
+        radial-gradient(rgba(255, 240, 190, 0.55) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 75px 75px, 130px 130px;
+      background-position: 0 0, 0 0, 0 0, 32px 48px;
+      color: #F4F7FF;
+    }
+
+    .font-display { font-family: 'Fredoka', sans-serif; }
+    .font-clock { font-family: 'Space Mono', monospace; }
+
+    /* Neobrutalist retro-comic cards & buttons */
+    .comic-card {
+      background: var(--card-bg);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 var(--teal);
+      color: var(--ink);
+    }
+
+    body.space-night .comic-card {
+      background: #172342;
+      border-color: #4A649E;
+      box-shadow: 4px 4px 0 #070C1A;
+      color: #F4F7FF;
+    }
+
+    .comic-btn {
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .comic-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    body.space-night .comic-btn {
+      border-color: #5C7AC0;
+      box-shadow: 3px 3px 0 #070C1A;
+    }
+
+    .comic-input {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #1B2A4A;
+      padding: 0.5rem 0.75rem;
+      outline: none;
+    }
+    .comic-input:focus {
+      box-shadow: 0 0 0 3px rgba(247, 183, 51, 0.5);
+    }
+    body.space-night .comic-input {
+      background: #0F1A36;
+      border-color: #5C7AC0;
+      color: #F4F7FF;
+    }
+
+    /* Fixed non-blocking space background layer */
+    .space-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes spinOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes rocketBlast {
+      0% { transform: translateY(40vh) scale(0.8); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+    .float-slow { animation: floatSlow 6s ease-in-out infinite; }
+    .float-slow-2 { animation: floatSlow 8s ease-in-out infinite reverse; }
+
+    /* Background Solar System */
+    .solar-bg-container {
+      position: absolute;
+      top: -110px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 560px;
+      height: 560px;
+      opacity: 0.28;
+    }
+    body.space-night .solar-bg-container { opacity: 0.42; }
+
+    .bg-orbit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border: 1.5px dashed rgba(27, 42, 74, 0.45);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: spinOrbit linear infinite;
+    }
+    body.space-night .bg-orbit {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .bg-planet {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 1.5px solid #1B2A4A;
+    }
+
+    #rocketLaunchOverlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13, 21, 43, 0.45);
+      z-index: 100;
+      pointer-events: none;
+    }
+    #rocketLaunchOverlay.active {
+      display: flex;
+    }
+    .rocket-animate {
+      animation: rocketBlast 2.1s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+    }
+
+    /* Native-style Mobile Bottom Tab Bar */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #FFFFFF;
+      border-top: 3px solid var(--ink);
+      padding-bottom: env(safe-area-inset-bottom, 6px);
+      box-shadow: 0 -4px 12px rgba(27, 42, 74, 0.08);
+    }
+    body.space-night .mobile-bottom-nav {
+      background: #172342;
+      border-top-color: #4A649E;
+    }
+    .mobile-bottom-nav .tab-btn {
+      border: none;
+      box-shadow: none;
+      border-radius: 12px;
+      background: transparent !important;
+      color: inherit;
+    }
+    .mobile-bottom-nav .tab-btn.active-mobile-tab {
+      background: #F7B733 !important;
+      color: #1B2A4A !important;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 pb-24 sm:pb-6">
+  <!-- Non-blocking Space & Solar System Background -->
+  <div class="space-bg-layer" aria-hidden="true">
+    <!-- Subtle Orbiting Solar System -->
+    <div class="solar-bg-container">
+      <div style="position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;background:#F7B733;border:2px solid #1B2A4A;box-shadow:0 0 24px rgba(247,183,51,0.7);"></div>
+      <div class="bg-orbit" style="width:120px;height:120px;animation-duration:10s;">
+        <div class="bg-planet" style="width:12px;height:12px;background:#A0A8B8;"></div>
+      </div>
+      <div class="bg-orbit" style="width:190px;height:190px;animation-duration:16s;">
+        <div class="bg-planet" style="width:16px;height:16px;background:#E8B87D;"></div>
+      </div>
+      <div class="bg-orbit" style="width:265px;height:265px;animation-duration:22s;">
+        <div class="bg-planet" style="width:18px;height:18px;background:#3B82F6;"></div>
+      </div>
+      <div class="bg-orbit" style="width:350px;height:350px;animation-duration:29s;">
+        <div class="bg-planet" style="width:15px;height:15px;background:#D9531E;"></div>
+      </div>
+      <div class="bg-orbit" style="width:450px;height:450px;animation-duration:38s;">
+        <div class="bg-planet" style="width:24px;height:24px;background:#E69F5C;"></div>
+      </div>
+      <div class="bg-orbit" style="width:540px;height:540px;animation-duration:48s;">
+        <div class="bg-planet" style="width:20px;height:20px;background:#7DD3FC;"></div>
+      </div>
+    </div>
+
+    <!-- Corner Space SVGs spread around viewport -->
+    <svg class="float-slow absolute top-5 left-4 w-16 sm:w-20 opacity-80" viewBox="0 0 80 80" fill="none">
+      <path d="M52 14a26 26 0 1 0 14 44A21 21 0 1 1 52 14Z" fill="#F7B733" stroke="#1B2A4A" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>
+
+    <svg class="float-slow-2 absolute top-8 right-4 w-20 sm:w-28 opacity-85" viewBox="0 0 120 90" fill="none">
+      <ellipse cx="60" cy="45" rx="52" ry="14" transform="rotate(-14 60 45)" stroke="#1B2A4A" stroke-width="4" fill="rgba(247,183,51,0.3)"/>
+      <circle cx="60" cy="45" r="24" fill="#A78BFA" stroke="#1B2A4A" stroke-width="4"/>
+    </svg>
+
+    <svg class="float-slow absolute bottom-10 left-4 w-16 sm:w-24 opacity-80" viewBox="0 0 100 60" fill="none">
+      <ellipse cx="50" cy="34" rx="38" ry="14" fill="#38BDF8" stroke="#1B2A4A" stroke-width="3.5"/>
+      <path d="M32 30c0-14 36-14 36 0" fill="#E0F2FE" stroke="#1B2A4A" stroke-width="3.5"/>
+      <circle cx="34" cy="36" r="3" fill="#F7B733"/>
+      <circle cx="50" cy="38" r="3" fill="#F7B733"/>
+      <circle cx="66" cy="36" r="3" fill="#F7B733"/>
+    </svg>
+
+    <svg class="float-slow-2 absolute bottom-8 right-5 w-16 sm:w-20 opacity-80" viewBox="0 0 80 80" fill="none">
+      <path d="M40 8l8 22 22 8-22 8-8 22-8-22-22-8 22-8 8-22z" fill="#F7B733" stroke="#1B2A4A" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Main App Container -->
+  <div class="relative z-10 max-w-4xl mx-auto space-y-4">
+    <!-- Header -->
+    <header class="grid grid-cols-3 items-start sm:items-center gap-1.5 sm:gap-3">
+      <!-- Top Left: Who is using this? -->
+      <div class="flex flex-col items-start gap-1">
+        <span class="text-[11px] sm:text-xs font-semibold opacity-80 whitespace-nowrap">Who is using this?</span>
+        <select id="profileSelect" class="comic-input text-xs sm:text-base font-bold py-1.5 px-2.5 sm:py-1.5 sm:px-3">
+          <option value="Parent">Parent</option>
+          <option value="Partner">Partner</option>
+          <option value="Rushi">Rushi</option>
+        </select>
+      </div>
+
+      <!-- Center: Family Wall Title -->
+      <div class="text-center pt-0.5 sm:pt-0">
+        <h1 class="font-display text-lg sm:text-4xl font-bold text-[#D9531E] tracking-tight leading-none drop-shadow-sm">Family Wall</h1>
+        <p class="text-[9px] sm:text-xs font-semibold opacity-75 mt-0.5 sm:mt-1">Mission control for your crew</p>
+      </div>
+
+      <!-- Top Right: Larger 12-Hour Live Clock & Date (Transparent background) -->
+      <div class="flex flex-col items-end">
+        <div id="liveDateTime" class="px-1 py-0.5 flex flex-col items-end text-right bg-transparent">
+          <span class="font-clock text-[11px] sm:text-2xl font-bold leading-tight tracking-tight whitespace-nowrap">--:--:-- --</span>
+          <span class="font-clock text-[9px] sm:text-2xl font-bold leading-tight opacity-85 mt-0.5 whitespace-nowrap">--- -- --- ----</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs (Desktop / Tablet Top Bar) -->
+    <nav class="hidden sm:grid sm:grid-cols-7 gap-2">
+      <button data-tab="home" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
+        <span class="text-lg">🛰️</span><span>Home</span>
+      </button>
+      <button data-tab="calendar" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
+        <span class="text-lg">🪐</span><span>Calendar</span>
+      </button>
+      <button data-tab="text" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
+        <span class="text-lg">📡</span><span>Add from text</span>
+      </button>
+      <button data-tab="chores" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
+        <span class="text-lg">🚀</span><span>Chores</span>
+      </button>
+      <button data-tab="meals" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
+        <span class="text-lg">🌮</span><span>Meals</span>
+      </button>
+      <button data-tab="budget" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
+        <span class="text-lg">💷</span><span>Budget</span>
+      </button>
+      <button type="button" class="theme-toggle-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
+        <span class="theme-toggle-icon text-lg">🌙</span><span class="theme-toggle-label">Night</span>
+      </button>
+    </nav>
+
+    <!-- Native-style Fixed Bottom Navigation Bar (Mobile Only) -->
+    <nav class="mobile-bottom-nav sm:hidden flex items-center justify-around px-1 pt-1.5 pb-1">
+      <button data-tab="home" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
+        <span class="text-lg leading-none">🛰️</span><span class="mt-0.5">Home</span>
+      </button>
+      <button data-tab="calendar" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
+        <span class="text-lg leading-none">🪐</span><span class="mt-0.5">Calendar</span>
+      </button>
+      <button data-tab="text" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
+        <span class="text-lg leading-none">📡</span><span class="mt-0.5">Add</span>
+      </button>
+      <button data-tab="chores" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
+        <span class="text-lg leading-none">🚀</span><span class="mt-0.5">Chores</span>
+      </button>
+      <button data-tab="meals" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
+        <span class="text-lg leading-none">🌮</span><span class="mt-0.5">Meals</span>
+      </button>
+      <button data-tab="budget" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
+        <span class="text-lg leading-none">💷</span><span class="mt-0.5">Budget</span>
+      </button>
+      <button type="button" class="theme-toggle-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold bg-transparent">
+        <span class="theme-toggle-icon text-lg leading-none">🌙</span><span class="theme-toggle-label mt-0.5">Night</span>
+      </button>
+    </nav>
+
+    <!-- TAB: HOME -->
+    <section id="tab-home" class="tab-panel space-y-4 hidden">
+      <div class="comic-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Mission Dashboard</h2>
+            <p id="homeLiveDate" class="text-xs opacity-75">Tue 29 Dec 2026</p>
+          </div>
+        </div>
+
+        <!-- Member Points Row (ONLY name and points) -->
+        <div>
+          <h3 class="font-display text-lg font-bold mb-2">Family Points & Remaining Chores</h3>
+          <div id="homeMemberPoints" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Family Budget Table + Inline Log Spending Row (Parent/Partner only) -->
+        <div id="homeBudgetSection">
+          <h3 class="font-display text-lg font-bold mb-2">Family Budget (£)</h3>
+          <div class="border-2 border-[#1B2A4A] rounded-xl overflow-hidden bg-white text-[#1B2A4A]">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-[#FFF4DC] border-b-2 border-[#1B2A4A] font-display">
+                  <th class="py-2 px-3">Allocated</th>
+                  <th class="py-2 px-3">Spent</th>
+                  <th class="py-2 px-3">Remaining</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b-2 border-[#1B2A4A] font-bold">
+                  <td id="homeBudgetAllocated" class="py-2.5 px-3">£0.00</td>
+                  <td id="homeBudgetSpent" class="py-2.5 px-3 text-[#D9531E]">£0.00</td>
+                  <td id="homeBudgetRemaining" class="py-2.5 px-3 text-[#1E6B7B]">£0.00</td>
+                </tr>
+              </tbody>
+            </table>
+            <form id="homeLogExpenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 bg-[#FFF8EB]">
+              <input id="homeExpWhereInput" type="text" placeholder="Where? (e.g. Aldi)" class="comic-input sm:col-span-5 text-sm py-1.5" required />
+              <input id="homeExpAmountInput" type="number" step="0.01" min="0.01" placeholder="£ Amount" class="comic-input sm:col-span-2 text-sm py-1.5" required />
+              <select id="homeExpCategoryInput" class="comic-input sm:col-span-3 text-sm py-1.5" required></select>
+              <button type="submit" class="comic-btn bg-[#D9531E] text-white sm:col-span-2 py-1.5 font-display font-bold text-sm">Log £</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Today's Meals -->
+        <div>
+          <h3 class="font-display text-lg font-bold mb-2">Today's Meals</h3>
+          <div id="homeTodaysMeals" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: CALENDAR -->
+    <section id="tab-calendar" class="tab-panel space-y-4">
+      <div class="comic-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <button id="prevMonthBtn" class="comic-btn bg-white text-[#1B2A4A] w-10 h-10 font-bold text-lg">‹</button>
+          <h2 id="calendarTitle" class="font-display text-2xl font-bold text-[#1E6B7B]">December 2026</h2>
+          <button id="nextMonthBtn" class="comic-btn bg-white text-[#1B2A4A] w-10 h-10 font-bold text-lg">›</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold opacity-75 mb-2">
+          <div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div><div>Su</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="comic-card p-4 sm:p-5 space-y-3">
+        <h3 id="selectedDayLabel" class="font-display text-xl font-bold text-[#1E6B7B]">Tue 29 Dec</h3>
+        <div id="selectedDayEvents" class="space-y-2 text-sm"></div>
+
+        <form id="addEventForm" class="flex flex-wrap gap-2 pt-2">
+          <input id="eventTitleInput" type="text" placeholder="Add an event" class="comic-input flex-1 min-w-[160px]" required />
+          <input id="eventTimeInput" type="time" class="comic-input w-28" />
+          <select id="eventPersonInput" class="comic-input">
+            <option value="Everyone">Everyone</option>
+            <option value="Parent">Parent</option>
+            <option value="Partner">Partner</option>
+            <option value="Rushi">Rushi</option>
+          </select>
+          <button type="submit" class="comic-btn bg-[#D9531E] text-white px-5 py-2 font-display font-bold">Add</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB: ADD FROM TEXT -->
+    <section id="tab-text" class="tab-panel space-y-4 hidden">
+      <div class="comic-card p-4 sm:p-5 space-y-3">
+        <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Add from text</h2>
+        <p class="text-sm opacity-80">Paste a school email, WhatsApp message, or sentence (e.g. <em>"Science club Thu 16:00 Rushi"</em> or <em>"Tidy room 20 stars Rushi"</em>).</p>
+        <textarea id="smartTextInput" rows="4" class="comic-input w-full" placeholder="Paste message here..."></textarea>
+        <button id="parseTextBtn" class="comic-btn bg-[#D9531E] text-white px-5 py-2 font-display font-bold">Parse Message</button>
+        <div id="parsedResults" class="space-y-2 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: CHORES -->
+    <section id="tab-chores" class="tab-panel space-y-4 hidden">
+      <div class="comic-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Family Chores</h2>
+          <div id="choresSummaryPoints" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+        </div>
+
+        <form id="addChoreForm" class="space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="choreTitleInput" type="text" placeholder="New chore" class="comic-input sm:col-span-4" required />
+            <input id="choreTimeInput" type="time" class="comic-input sm:col-span-2" title="Optional time" />
+            <select id="choreAssigneeInput" class="comic-input sm:col-span-2">
+              <option value="Rushi">Rushi</option>
+              <option value="Parent">Parent</option>
+              <option value="Partner">Partner</option>
+            </select>
+            <input id="chorePointsInput" type="number" min="1" value="10" placeholder="Stars" class="comic-input sm:col-span-2" required />
+            <select id="choreFreqInput" class="comic-input sm:col-span-2">
+              <option value="One-off">One-off</option>
+              <option value="Every day">Every day</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="choreTreatInput" type="text" placeholder="Every day only: Sunday treat, e.g. 1 hr Nintendo" class="comic-input flex-1 min-w-[200px]" />
+            <button type="submit" class="comic-btn bg-[#D9531E] text-white px-5 py-2 font-display font-bold">Give chore</button>
+          </div>
+        </form>
+
+        <div id="choresList" class="space-y-2"></div>
+      </div>
+
+      <!-- Parent-Only: Negative Marking / Point Deductions -->
+      <div id="deductPointsSection" class="comic-card p-4 sm:p-5 space-y-3 border-red-400">
+        <div>
+          <h3 class="font-display text-xl font-bold text-red-600">Deduct Points (Parent Only)</h3>
+          <p class="text-xs opacity-75">Subtract earned stars for misbehaving or broken rules.</p>
+        </div>
+        <form id="deductPointsForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <select id="deductMemberInput" class="comic-input sm:col-span-3">
+            <option value="Rushi">Rushi</option>
+            <option value="Partner">Partner</option>
+            <option value="Parent">Parent</option>
+          </select>
+          <input id="deductReasonInput" type="text" placeholder="Reason (e.g. Misbehaved)" class="comic-input sm:col-span-5" required />
+          <input id="deductPointsInput" type="number" min="1" value="5" placeholder="Stars" class="comic-input sm:col-span-2" required />
+          <button type="submit" class="comic-btn bg-red-600 text-white sm:col-span-2 py-2 font-display font-bold">Deduct −</button>
+        </form>
+        <div id="deductionsList" class="space-y-2 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB: MEALS -->
+    <section id="tab-meals" class="tab-panel space-y-4 hidden">
+      <div class="comic-card p-4 sm:p-5 space-y-4">
+        <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Weekly Meal Plan</h2>
+        <div id="mealsGrid" class="space-y-3"></div>
+      </div>
+
+      <div class="comic-card p-4 sm:p-5 space-y-3">
+        <h3 class="font-display text-xl font-bold text-[#1E6B7B]">Shopping List</h3>
+        <form id="addShoppingForm" class="flex gap-2">
+          <input id="shoppingInput" type="text" placeholder="Add grocery item..." class="comic-input flex-1" required />
+          <button type="submit" class="comic-btn bg-[#D9531E] text-white px-4 py-2 font-display font-bold">Add</button>
+        </form>
+        <div id="shoppingList" class="space-y-1.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB: BUDGET -->
+    <section id="tab-budget" class="tab-panel space-y-4 hidden">
+      <div class="comic-card p-4 sm:p-5 space-y-4">
+        <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Family Budget (£)</h2>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF4DC] text-[#1B2A4A]">
+            <div class="text-xs font-bold opacity-75">Allocated</div>
+            <div id="budgetTotalAllocated" class="font-display text-xl sm:text-2xl font-bold">£0.00</div>
+          </div>
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFE4E1] text-[#1B2A4A]">
+            <div class="text-xs font-bold opacity-75">Spent</div>
+            <div id="budgetTotalSpent" class="font-display text-xl sm:text-2xl font-bold">£0.00</div>
+          </div>
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#E0F7EE] text-[#1B2A4A]">
+            <div class="text-xs font-bold opacity-75">Remaining</div>
+            <div id="budgetTotalRemaining" class="font-display text-xl sm:text-2xl font-bold">£0.00</div>
+          </div>
+        </div>
+
+        <!-- Add Category -->
+        <form id="addCategoryForm" class="flex flex-wrap gap-2 pt-2">
+          <input id="catNameInput" type="text" placeholder="New category (e.g. Petrol)" class="comic-input flex-1 min-w-[160px]" required />
+          <input id="catLimitInput" type="number" step="0.01" min="0" placeholder="Limit £" class="comic-input w-28" required />
+          <button type="submit" class="comic-btn bg-[#1E6B7B] text-white px-4 py-2 font-display font-bold">Add Category</button>
+        </form>
+
+        <!-- Category Progress Cards -->
+        <div id="budgetCategoriesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Log Spending -->
+      <div class="comic-card p-4 sm:p-5 space-y-3">
+        <h3 class="font-display text-xl font-bold text-[#1E6B7B]">Log Spending</h3>
+        <form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="expWhereInput" type="text" placeholder="Where? (e.g. Aldi, Shell)" class="comic-input sm:col-span-5" required />
+          <input id="expAmountInput" type="number" step="0.01" min="0.01" placeholder="£ Amount" class="comic-input sm:col-span-2" required />
+          <select id="expCategoryInput" class="comic-input sm:col-span-3" required></select>
+          <button type="submit" class="comic-btn bg-[#D9531E] text-white sm:col-span-2 py-2 font-display font-bold">Log £</button>
+        </form>
+        <div id="expensesList" class="space-y-2 pt-1"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Rocket Launch Overlay -->
+  <div id="rocketLaunchOverlay">
+    <div id="rocketBanner" class="font-display text-2xl sm:text-3xl font-bold px-5 py-2 rounded-2xl bg-[#F7B733] text-[#1B2A4A] border-4 border-[#1B2A4A] shadow-lg mb-4">
+      🚀 Mission Complete!
+    </div>
+    <svg id="rocketSvg" class="w-28 h-40" viewBox="0 0 100 160" fill="none">
+      <path d="M50 10 C32 38 26 68 26 104 L74 104 C74 68 68 38 50 10Z" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="5"/>
+      <path d="M50 10 C42 24 38 38 36 48 L64 48 C62 38 58 24 50 10Z" fill="#D9531E" stroke="#1B2A4A" stroke-width="4"/>
+      <circle cx="50" cy="70" r="11" fill="#38BDF8" stroke="#1B2A4A" stroke-width="4"/>
+      <path d="M26 84 L10 112 L28 106Z" fill="#D9531E" stroke="#1B2A4A" stroke-width="4"/>
+      <path d="M74 84 L90 112 L72 106Z" fill="#D9531E" stroke="#1B2A4A" stroke-width="4"/>
+      <path d="M38 106 L50 150 L62 106Z" fill="#F7B733" stroke="#D9531E" stroke-width="4"/>
+    </svg>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'family_wall_state_v4';
+    const MEMBERS = ['Parent', 'Partner', 'Rushi'];
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      activeTab: 'calendar',
+      activeProfile: 'Parent',
+      viewYear: 2026,
+      viewMonth: 11, // December (0-indexed)
+      selectedDate: '2026-12-29',
+      events: [
+        { id: 'e1', date: '2026-12-30', title: 'Swimming Lesson', time: '16:00', person: 'Rushi' }
+      ],
+      chores: [
+        { id: 'c1', title: 'Make bed', time: '07:30', assignee: 'Rushi', points: 10, freq: 'Every day', treat: '1 hr Nintendo', done: false, pendingApproval: false },
+        { id: 'c2', title: 'Unload dishwasher', time: '18:30', assignee: 'Partner', points: 15, freq: 'Every day', treat: '', done: false, pendingApproval: false },
+        { id: 'c3', title: 'Take out recycling', time: '20:00', assignee: 'Parent', points: 10, freq: 'One-off', treat: '', done: true, pendingApproval: false }
+      ],
+      pointAdjustments: [],
+      meals: {
+        Mon: { breakfast: 'Porridge & berries', lunch: 'Cheese toasties', dinner: 'Spaghetti Bolognese' },
+        Tue: { breakfast: 'Pancakes & fruit', lunch: 'Ham wraps', dinner: 'Taco Tuesday' },
+        Wed: { breakfast: 'Weetabix & banana', lunch: 'Tomato soup & roll', dinner: 'Chicken Stir Fry' },
+        Thu: { breakfast: 'Scrambled eggs on toast', lunch: 'Pasta salad', dinner: 'Homemade Pizza' },
+        Fri: { breakfast: 'Cereal & yogurt', lunch: 'Tuna sandwiches', dinner: 'Fish & Chips' },
+        Sat: { breakfast: 'Bacon & egg rolls', lunch: 'Jacket potatoes', dinner: 'Curry Night' },
+        Sun: { breakfast: 'Croissants & jam', lunch: 'Leftovers picnic', dinner: 'Sunday Roast' }
+      },
+      shopping: [
+        { id: 's1', text: 'Milk', done: false },
+        { id: 's2', text: 'Apples', done: false }
+      ],
+      budgetCategories: [
+        { id: 'cat1', name: 'Groceries', limit: 400 },
+        { id: 'cat2', name: 'Bills', limit: 500 },
+        { id: 'cat3', name: 'Kids', limit: 150 },
+        { id: 'cat4', name: 'Fun', limit: 100 },
+        { id: 'cat5', name: 'Other', limit: 50 }
+      ],
+      expenses: [
+        { id: 'ex1', where: 'Aldi', amount: 64.50, categoryId: 'cat1', date: '2026-12-28' }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function isParentProfile() {
+      return state.activeProfile === 'Parent' || state.activeProfile === 'Partner';
+    }
+
+    function getMemberPoints(member) {
+      const earned = state.chores
+        .filter(c => c.assignee === member && c.done)
+        .reduce((sum, c) => sum + Number(c.points || 0), 0);
+      const deducted = (state.pointAdjustments || [])
+        .filter(a => a.member === member)
+        .reduce((sum, a) => sum + Number(a.points || 0), 0);
+      return earned - deducted;
+    }
+
+    function launchRocket(message) {
+      const overlay = document.getElementById('rocketLaunchOverlay');
+      const banner = document.getElementById('rocketBanner');
+      const svg = document.getElementById('rocketSvg');
+      if (!overlay || !banner || !svg) return;
+      banner.textContent = message || '🚀 Mission Complete!';
+      overlay.classList.add('active');
+      svg.classList.remove('rocket-animate');
+      void svg.offsetWidth;
+      svg.classList.add('rocket-animate');
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        svg.classList.remove('rocket-animate');
+      }, 2200);
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+      const headerEl = document.getElementById('liveDateTime');
+      const homeEl = document.getElementById('homeLiveDate');
+      if (headerEl) {
+        headerEl.innerHTML = `
+          <span class="font-clock text-[11px] sm:text-2xl font-bold leading-tight tracking-tight whitespace-nowrap">${timeStr}</span>
+          <span class="font-clock text-[9px] sm:text-2xl font-bold leading-tight opacity-85 mt-0.5 whitespace-nowrap">${dateStr}</span>
+        `;
+      }
+      if (homeEl) homeEl.textContent = `${dateStr} · ${timeStr}`;
+    }
+
+    function applyTheme() {
+      const isNight = state.theme === 'night';
+      document.body.classList.toggle('space-night', isNight);
+      document.querySelectorAll('.theme-toggle-label').forEach(el => {
+        el.textContent = isNight ? 'Day' : 'Night';
+      });
+      document.querySelectorAll('.theme-toggle-icon').forEach(el => {
+        el.textContent = isNight ? '☀️' : '🌙';
+      });
+    }
+
+    function switchTab(tab) {
+      if (tab === 'solar') tab = 'calendar';
+      state.activeTab = tab;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('active-mobile-tab', isActive);
+        if (!btn.closest('.mobile-bottom-nav')) {
+          btn.style.background = isActive ? '#F7B733' : '';
+          btn.style.color = isActive ? '#1B2A4A' : '';
+        }
+      });
+
+      renderAll();
+    }
+
+    function renderHome() {
+      const memberContainer = document.getElementById('homeMemberPoints');
+      if (memberContainer) {
+        memberContainer.innerHTML = MEMBERS.map(member => {
+          const pts = getMemberPoints(member);
+          const remaining = state.chores.filter(c => c.assignee === member && !c.done);
+          return `
+            <div class="border-2 border-[#1B2A4A] rounded-xl overflow-hidden bg-white text-[#1B2A4A]">
+              <div class="flex items-center justify-between px-3 py-2 bg-[#FFF4DC] border-b-2 border-[#1B2A4A]">
+                <span class="font-display font-bold text-base">${escapeHtml(member)}</span>
+                <span class="border-2 border-[#1B2A4A] rounded-lg px-2.5 py-0.5 bg-[#F7B733] font-display font-bold text-sm">⭐ ${pts}</span>
+              </div>
+              <div class="p-3 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wide opacity-60">Remaining Chore</div>
+                ${remaining.length
+                  ? remaining.map(c => {
+                      const isPending = Boolean(c.pendingApproval);
+                      if (isPending) {
+                        return `
+                          <div class="rounded-lg border border-amber-400 bg-amber-50 p-2 text-xs space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                              <div>
+                                <div class="font-bold text-sm">${escapeHtml(c.title)}</div>
+                                <div class="text-amber-700 font-semibold">⏳ Waiting for parent approval</div>
+                              </div>
+                              <span class="font-bold whitespace-nowrap">⭐ ${c.points}</span>
+                            </div>
+                            ${isParentProfile() ? `
+                              <div class="flex gap-1.5">
+                                <button data-id="${c.id}" class="approve-chore-btn flex-1 rounded-md border border-[#1B2A4A] bg-emerald-500 text-white py-1 font-bold">Approve ✓</button>
+                                <button data-id="${c.id}" class="reject-chore-btn rounded-md border border-[#1B2A4A] bg-white text-[#1B2A4A] px-2.5 py-1 font-bold">Redo ↺</button>
+                              </div>
+                            ` : ''}
+                          </div>
+                        `;
+                      }
+                      return `
+                        <label class="flex items-start justify-between gap-2 cursor-pointer text-sm">
+                          <span class="flex items-start gap-2">
+                            <input type="checkbox" class="home-chore-check w-4 h-4 mt-0.5 accent-[#D9531E]" data-id="${c.id}" />
+                            <span>
+                              <span class="font-semibold">${escapeHtml(c.title)}</span>
+                              ${c.time ? `<span class="block text-xs opacity-70">🕒 ${escapeHtml(c.time)}</span>` : ''}
+                            </span>
+                          </span>
+                          <span class="text-xs font-bold whitespace-nowrap opacity-80">⭐ ${c.points}</span>
+                        </label>
+                      `;
+                    }).join('')
+                  : `<p class="text-xs italic opacity-65">All done! 🚀</p>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        memberContainer.querySelectorAll('.home-chore-check').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const chore = state.chores.find(x => x.id === cb.dataset.id);
+            if (!chore) return;
+            if (chore.assignee === 'Rushi' && !isParentProfile()) {
+              chore.pendingApproval = true;
+              chore.done = false;
+              saveState();
+              renderAll();
+              return;
+            }
+            chore.done = true;
+            chore.pendingApproval = false;
+            saveState();
+            launchRocket(`🚀 ${chore.assignee} earned ⭐ ${chore.points}!`);
+            renderAll();
+          });
+        });
+
+        memberContainer.querySelectorAll('.approve-chore-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chore = state.chores.find(x => x.id === btn.dataset.id);
+            if (!chore) return;
+            chore.pendingApproval = false;
+            chore.done = true;
+            saveState();
+            launchRocket(`✅ Approved! ${chore.assignee} earned ⭐ ${chore.points}!`);
+            renderAll();
+          });
+        });
+
+        memberContainer.querySelectorAll('.reject-chore-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chore = state.chores.find(x => x.id === btn.dataset.id);
+            if (!chore) return;
+            chore.pendingApproval = false;
+            chore.done = false;
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      const totalAllocated = state.budgetCategories.reduce((s, c) => s + Number(c.limit || 0), 0);
+      const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalRemaining = totalAllocated - totalSpent;
+      const allocEl = document.getElementById('homeBudgetAllocated');
+      const spentEl = document.getElementById('homeBudgetSpent');
+      const remEl = document.getElementById('homeBudgetRemaining');
+      const catSel = document.getElementById('homeExpCategoryInput');
+      if (allocEl) allocEl.textContent = `£${totalAllocated.toFixed(2)}`;
+      if (spentEl) spentEl.textContent = `£${totalSpent.toFixed(2)}`;
+      if (remEl) remEl.textContent = `£${totalRemaining.toFixed(2)}`;
+      if (catSel) {
+        catSel.innerHTML = state.budgetCategories.map(c =>
+          `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+        ).join('');
+      }
+
+      const mealsEl = document.getElementById('homeTodaysMeals');
+      if (mealsEl) {
+        const dayIndex = (new Date().getDay() + 6) % 7;
+        const todayKey = DAYS[dayIndex] || 'Mon';
+        const m = state.meals[todayKey] || { breakfast: '—', lunch: '—', dinner: '—' };
+        mealsEl.innerHTML = `
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-2.5 bg-[#FFF8EB] text-[#1B2A4A]">
+            <div class="text-xs font-bold opacity-70">Breakfast</div>
+            <div class="font-bold">${escapeHtml(m.breakfast || '—')}</div>
+          </div>
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-2.5 bg-[#FFF8EB] text-[#1B2A4A]">
+            <div class="text-xs font-bold opacity-70">Lunch</div>
+            <div class="font-bold">${escapeHtml(m.lunch || '—')}</div>
+          </div>
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-2.5 bg-[#FFF8EB] text-[#1B2A4A]">
+            <div class="text-xs font-bold opacity-70">Dinner</div>
+            <div class="font-bold">${escapeHtml(m.dinner || '—')}</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderCalendar() {
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      document.getElementById('calendarTitle').textContent = `${MONTH_NAMES[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isSelected = state.selectedDate === dateStr;
+        const hasEvents = state.events.some(e => e.date === dateStr);
+        html += `
+          <button data-date="${dateStr}" class="cal-day-btn comic-btn py-2 text-xs sm:text-sm font-bold flex flex-col items-center justify-center ${isSelected ? 'bg-[#D9531E] text-white' : 'bg-white text-[#1B2A4A]'}">
+            <span>${d}</span>
+            <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasEvents ? (isSelected ? 'bg-white' : 'bg-[#D9531E]') : 'bg-transparent'}"></span>
+          </button>
+        `;
+      }
+      document.getElementById('calendarGrid').innerHTML = html;
+
+      document.querySelectorAll('.cal-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDate = btn.dataset.date;
+          saveState();
+          renderCalendar();
+        });
+      });
+
+      const selDateObj = new Date(state.selectedDate + 'T00:00:00');
+      const selLabel = isNaN(selDateObj) ? state.selectedDate : selDateObj.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      document.getElementById('selectedDayLabel').textContent = selLabel;
+
+      const dayEvents = state.events.filter(e => e.date === state.selectedDate);
+      document.getElementById('selectedDayEvents').innerHTML = dayEvents.length
+        ? dayEvents.map(ev => `
+            <div class="flex items-center justify-between border-2 border-[#1B2A4A] rounded-xl px-3 py-2 bg-[#FFF8EB] text-[#1B2A4A]">
+              <div>
+                <div class="font-bold">${escapeHtml(ev.title)}</div>
+                <div class="text-xs opacity-75">${ev.time ? escapeHtml(ev.time) + ' · ' : ''}${escapeHtml(ev.person || 'Everyone')}</div>
+              </div>
+              <button data-id="${ev.id}" class="del-ev-btn text-xs font-bold text-[#D9531E]">Delete</button>
+            </div>
+          `).join('')
+        : `<p class="opacity-70">No events for this day.</p>`;
+
+      document.querySelectorAll('.del-ev-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.events = state.events.filter(e => e.id !== btn.dataset.id);
+          saveState();
+          renderCalendar();
+        });
+      });
+    }
+
+    function renderChores() {
+      document.getElementById('choresSummaryPoints').innerHTML = MEMBERS.map(m =>
+        `<span class="border-2 border-[#1B2A4A] rounded-lg px-2.5 py-1 bg-[#FFF4DC] text-[#1B2A4A]">${escapeHtml(m)}: ⭐ ${getMemberPoints(m)}</span>`
+      ).join('');
+
+      document.getElementById('choresList').innerHTML = state.chores.length
+        ? state.chores.map(c => {
+            const isPending = Boolean(c.pendingApproval);
+            const rowClass = c.done ? 'bg-[#E0F7EE] opacity-85' : (isPending ? 'bg-amber-50' : 'bg-[#FFF8EB]');
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 border-2 border-[#1B2A4A] rounded-xl px-3 py-2.5 ${rowClass} text-[#1B2A4A]">
+                <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-[200px]">
+                  <input type="checkbox" class="chore-check w-5 h-5 mt-0.5 accent-[#D9531E]" data-id="${c.id}" ${c.done ? 'checked' : ''} ${isPending ? 'disabled' : ''} />
+                  <div>
+                    <div class="font-bold text-sm ${c.done ? 'line-through' : ''}">${escapeHtml(c.title)}${c.time ? ` <span class="text-xs font-semibold text-[#1E6B7B]">· 🕒 ${escapeHtml(c.time)}</span>` : ''}</div>
+                    <div class="text-xs opacity-75">${escapeHtml(c.assignee)} · ⭐ ${c.points} · ${escapeHtml(c.freq.toLowerCase())}${c.treat ? ` · 🎁 ${escapeHtml(c.treat)}` : ''}</div>
+                    ${isPending ? `<div class="text-xs font-bold text-amber-700 mt-0.5">⏳ Waiting for parent approval</div>` : ''}
+                  </div>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  ${isPending && isParentProfile() ? `
+                    <button data-id="${c.id}" class="approve-chore-btn rounded-lg border-2 border-[#1B2A4A] bg-emerald-500 text-white px-2.5 py-1 text-xs font-bold">Approve ✓</button>
+                    <button data-id="${c.id}" class="reject-chore-btn rounded-lg border-2 border-[#1B2A4A] bg-white text-[#1B2A4A] px-2.5 py-1 text-xs font-bold">Redo ↺</button>
+                  ` : ''}
+                  <button data-id="${c.id}" class="del-chore-btn text-xs font-bold text-[#D9531E] ml-1">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-sm opacity-70">No chores yet.</p>`;
+
+      document.querySelectorAll('.chore-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const chore = state.chores.find(x => x.id === cb.dataset.id);
+          if (!chore) return;
+          if (cb.checked && chore.assignee === 'Rushi' && !isParentProfile()) {
+            chore.pendingApproval = true;
+            chore.done = false;
+            saveState();
+            renderAll();
+            return;
+          }
+          chore.done = cb.checked;
+          chore.pendingApproval = false;
+          saveState();
+          if (chore.done) launchRocket(`🚀 ${chore.assignee} earned ⭐ ${chore.points}!`);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('#choresList .approve-chore-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chore = state.chores.find(x => x.id === btn.dataset.id);
+          if (!chore) return;
+          chore.pendingApproval = false;
+          chore.done = true;
+          saveState();
+          launchRocket(`✅ Approved! ${chore.assignee} earned ⭐ ${chore.points}!`);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('#choresList .reject-chore-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chore = state.chores.find(x => x.id === btn.dataset.id);
+          if (!chore) return;
+          chore.pendingApproval = false;
+          chore.done = false;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.del-chore-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chores = state.chores.filter(c => c.id !== btn.dataset.id);
+          saveState();
+          renderAll();
+        });
+      });
+
+      const deductionsEl = document.getElementById('deductionsList');
+      if (deductionsEl) {
+        const list = state.pointAdjustments || [];
+        deductionsEl.innerHTML = list.length
+          ? list.map(a => `
+              <div class="flex items-center justify-between border-2 border-red-300 rounded-xl px-3 py-2 bg-red-50 text-[#1B2A4A] text-sm">
+                <div>
+                  <span class="font-bold text-red-700">−${Number(a.points)} ⭐</span>
+                  <span class="font-bold"> · ${escapeHtml(a.member)}</span>
+                  <span class="text-xs opacity-75"> · ${escapeHtml(a.reason)} (${escapeHtml(a.date || '')})</span>
+                </div>
+                <button data-id="${a.id}" class="del-deduct-btn text-xs font-bold text-red-600">×</button>
+              </div>
+            `).join('')
+          : `<p class="text-xs opacity-65">No point deductions recorded.</p>`;
+
+        deductionsEl.querySelectorAll('.del-deduct-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pointAdjustments = (state.pointAdjustments || []).filter(x => x.id !== btn.dataset.id);
+            saveState();
+            renderAll();
+          });
+        });
+      }
+    }
+
+    function renderMeals() {
+      document.getElementById('mealsGrid').innerHTML = DAYS.map(day => {
+        const m = state.meals[day] || { breakfast: '', lunch: '', dinner: '' };
+        return `
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A]">
+            <div class="font-display font-bold text-[#1E6B7B] mb-2">${day}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input data-day="${day}" data-slot="breakfast" value="${escapeHtml(m.breakfast)}" placeholder="Breakfast" class="meal-input comic-input text-sm" />
+              <input data-day="${day}" data-slot="lunch" value="${escapeHtml(m.lunch)}" placeholder="Lunch" class="meal-input comic-input text-sm" />
+              <input data-day="${day}" data-slot="dinner" value="${escapeHtml(m.dinner)}" placeholder="Dinner" class="meal-input comic-input text-sm" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.meal-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const d = inp.dataset.day;
+          const s = inp.dataset.slot;
+          if (!state.meals[d]) state.meals[d] = { breakfast: '', lunch: '', dinner: '' };
+          state.meals[d][s] = inp.value;
+          saveState();
+        });
+      });
+
+      document.getElementById('shoppingList').innerHTML = state.shopping.map(item => `
+        <div class="flex items-center justify-between border-2 border-[#1B2A4A] rounded-xl px-3 py-1.5 bg-white text-[#1B2A4A]">
+          <label class="flex items-center gap-2 cursor-pointer flex-1">
+            <input type="checkbox" data-id="${item.id}" class="shop-check w-4 h-4 accent-[#D9531E]" ${item.done ? 'checked' : ''} />
+            <span class="text-sm font-medium ${item.done ? 'line-through opacity-60' : ''}">${escapeHtml(item.text)}</span>
+          </label>
+          <button data-id="${item.id}" class="del-shop-btn text-xs font-bold text-[#D9531E]">×</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.shop-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const it = state.shopping.find(i => i.id === cb.dataset.id);
+          if (it) { it.done = cb.checked; saveState(); renderMeals(); }
+        });
+      });
+      document.querySelectorAll('.del-shop-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.shopping = state.shopping.filter(i => i.id !== btn.dataset.id);
+          saveState();
+          renderMeals();
+        });
+      });
+    }
+
+    function renderBudget() {
+      const totalAllocated = state.budgetCategories.reduce((s, c) => s + Number(c.limit || 0), 0);
+      const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalRemaining = totalAllocated - totalSpent;
+
+      document.getElementById('budgetTotalAllocated').textContent = `£${totalAllocated.toFixed(2)}`;
+      document.getElementById('budgetTotalSpent').textContent = `£${totalSpent.toFixed(2)}`;
+      document.getElementById('budgetTotalRemaining').textContent = `£${totalRemaining.toFixed(2)}`;
+
+      document.getElementById('expCategoryInput').innerHTML = state.budgetCategories.map(c =>
+        `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+      ).join('');
+
+      document.getElementById('budgetCategoriesList').innerHTML = state.budgetCategories.map(cat => {
+        const spent = state.expenses.filter(e => e.categoryId === cat.id).reduce((s, e) => s + Number(e.amount || 0), 0);
+        const rem = Number(cat.limit || 0) - spent;
+        const pct = cat.limit > 0 ? Math.min(100, (spent / cat.limit) * 100) : 0;
+        const over = rem < 0;
+        return `
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-display font-bold text-base">${escapeHtml(cat.name)}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold">Limit £</span>
+                <input type="number" step="0.01" min="0" value="${cat.limit}" data-id="${cat.id}" class="cat-limit-edit comic-input w-20 py-0.5 px-1.5 text-xs font-bold" />
+                <button data-id="${cat.id}" class="del-cat-btn text-xs font-bold text-[#D9531E]">×</button>
+              </div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-white border border-[#1B2A4A] overflow-hidden">
+              <div class="h-full ${over ? 'bg-red-500' : 'bg-[#1E6B7B]'}" style="width:${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-xs font-bold">
+              <span>Spent: £${spent.toFixed(2)}</span>
+              <span class="${over ? 'text-red-600' : 'text-[#1E6B7B]'}">${over ? 'Over' : 'Left'}: £${Math.abs(rem).toFixed(2)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cat-limit-edit').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const cat = state.budgetCategories.find(c => c.id === inp.dataset.id);
+          if (cat) { cat.limit = Math.max(0, Number(inp.value || 0)); saveState(); renderAll(); }
+        });
+      });
+
+      document.querySelectorAll('.del-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.budgetCategories = state.budgetCategories.filter(c => c.id !== btn.dataset.id);
+          state.expenses = state.expenses.filter(e => e.categoryId !== btn.dataset.id);
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('expensesList').innerHTML = state.expenses.length
+        ? state.expenses.map(ex => {
+            const cat = state.budgetCategories.find(c => c.id === ex.categoryId);
+            return `
+              <div class="flex items-center justify-between border-2 border-[#1B2A4A] rounded-xl px-3 py-2 bg-white text-[#1B2A4A] text-sm">
+                <div>
+                  <span class="font-bold">${escapeHtml(ex.where)}</span>
+                  <span class="text-xs opacity-75"> · ${escapeHtml(cat ? cat.name : 'Other')} · ${escapeHtml(ex.date || '')}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-[#D9531E]">£${Number(ex.amount).toFixed(2)}</span>
+                  <button data-id="${ex.id}" class="del-exp-btn text-xs font-bold text-[#D9531E]">×</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-sm opacity-70">No spending logged yet.</p>`;
+
+      document.querySelectorAll('.del-exp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.expenses = state.expenses.filter(e => e.id !== btn.dataset.id);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderHome();
+      renderCalendar();
+      renderChores();
+      renderMeals();
+      renderBudget();
+    }
+
+    function applyProfilePermissions() {
+      const isChild = state.activeProfile === 'Rushi';
+      const homeBudgetSection = document.getElementById('homeBudgetSection');
+      const deductSection = document.getElementById('deductPointsSection');
+
+      document.querySelectorAll('.tab-btn[data-tab="budget"]').forEach(btn => {
+        btn.classList.toggle('hidden', isChild);
+      });
+      if (homeBudgetSection) homeBudgetSection.classList.toggle('hidden', isChild);
+      if (deductSection) deductSection.classList.toggle('hidden', isChild);
+
+      if (isChild && state.activeTab === 'budget') {
+        switchTab('home');
+      } else {
+        renderAll();
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'night' : 'light';
+        saveState();
+        applyTheme();
+      });
+    });
+
+    document.getElementById('profileSelect').addEventListener('change', e => {
+      state.activeProfile = e.target.value;
+      saveState();
+      applyProfilePermissions();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      state.viewMonth--;
+      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      state.viewMonth++;
+      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById('addEventForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('eventTitleInput').value.trim();
+      if (!title) return;
+      state.events.push({
+        id: 'e' + Date.now(),
+        date: state.selectedDate,
+        title,
+        time: document.getElementById('eventTimeInput').value,
+        person: document.getElementById('eventPersonInput').value
+      });
+      document.getElementById('eventTitleInput').value = '';
+      document.getElementById('eventTimeInput').value = '';
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById('addChoreForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('choreTitleInput').value.trim();
+      if (!title) return;
+      state.chores.push({
+        id: 'c' + Date.now(),
+        title,
+        time: document.getElementById('choreTimeInput').value,
+        assignee: document.getElementById('choreAssigneeInput').value,
+        points: Math.max(1, Number(document.getElementById('chorePointsInput').value || 10)),
+        freq: document.getElementById('choreFreqInput').value,
+        treat: document.getElementById('choreTreatInput').value.trim(),
+        done: false,
+        pendingApproval: false
+      });
+      document.getElementById('choreTitleInput').value = '';
+      document.getElementById('choreTimeInput').value = '';
+      document.getElementById('choreTreatInput').value = '';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('deductPointsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!isParentProfile()) return;
+      const member = document.getElementById('deductMemberInput').value;
+      const reason = document.getElementById('deductReasonInput').value.trim();
+      const points = Math.max(1, Number(document.getElementById('deductPointsInput').value || 0));
+      if (!reason || points <= 0) return;
+      if (!state.pointAdjustments) state.pointAdjustments = [];
+      state.pointAdjustments.unshift({
+        id: 'adj' + Date.now(),
+        member,
+        reason,
+        points,
+        date: state.selectedDate
+      });
+      document.getElementById('deductReasonInput').value = '';
+      document.getElementById('deductPointsInput').value = '5';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('addShoppingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const text = document.getElementById('shoppingInput').value.trim();
+      if (!text) return;
+      state.shopping.push({ id: 's' + Date.now(), text, done: false });
+      document.getElementById('shoppingInput').value = '';
+      saveState();
+      renderMeals();
+    });
+
+    document.getElementById('addCategoryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('catNameInput').value.trim();
+      const limit = Number(document.getElementById('catLimitInput').value || 0);
+      if (!name) return;
+      state.budgetCategories.push({ id: 'cat' + Date.now(), name, limit });
+      document.getElementById('catNameInput').value = '';
+      document.getElementById('catLimitInput').value = '';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('addExpenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const where = document.getElementById('expWhereInput').value.trim();
+      const amount = Number(document.getElementById('expAmountInput').value || 0);
+      const categoryId = document.getElementById('expCategoryInput').value;
+      if (!where || amount <= 0) return;
+      state.expenses.unshift({ id: 'ex' + Date.now(), where, amount, categoryId, date: state.selectedDate });
+      document.getElementById('expWhereInput').value = '';
+      document.getElementById('expAmountInput').value = '';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('homeLogExpenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const where = document.getElementById('homeExpWhereInput').value.trim();
+      const amount = Number(document.getElementById('homeExpAmountInput').value || 0);
+      const categoryId = document.getElementById('homeExpCategoryInput').value;
+      if (!where || amount <= 0) return;
+      state.expenses.unshift({ id: 'ex' + Date.now(), where, amount, categoryId, date: state.selectedDate });
+      document.getElementById('homeExpWhereInput').value = '';
+      document.getElementById('homeExpAmountInput').value = '';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('parseTextBtn').addEventListener('click', () => {
+      const text = document.getElementById('smartTextInput').value.trim();
+      if (!text) return;
+      const person = MEMBERS.find(m => text.toLowerCase().includes(m.toLowerCase())) || 'Everyone';
+      const timeMatch = text.match(/(\d{1,2}:\d{2})/);
+      const starsMatch = text.match(/(\d+)\s*(stars?|pts?|points?)/i);
+
+      const container = document.getElementById('parsedResults');
+      if (starsMatch) {
+        container.innerHTML = `
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A] flex items-center justify-between gap-2">
+            <div><div class="font-bold">Chore: ${escapeHtml(text)}</div><div class="text-xs opacity-75">${person} · ⭐ ${starsMatch[1]}</div></div>
+            <button id="confirmParsedChore" class="comic-btn bg-[#D9531E] text-white px-3 py-1.5 text-xs font-bold">Add Chore</button>
+          </div>
+        `;
+        document.getElementById('confirmParsedChore').addEventListener('click', () => {
+          state.chores.push({ id: 'c' + Date.now(), title: text, assignee: person === 'Everyone' ? 'Rushi' : person, points: Number(starsMatch[1]), freq: 'One-off', treat: '', done: false, pendingApproval: false });
+          saveState();
+          renderAll();
+          container.innerHTML = `<p class="text-sm font-bold text-[#1E6B7B]">Added to Chores!</p>`;
+        });
+      } else {
+        container.innerHTML = `
+          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A] flex items-center justify-between gap-2">
+            <div><div class="font-bold">Event: ${escapeHtml(text)}</div><div class="text-xs opacity-75">${state.selectedDate}${timeMatch ? ' · ' + timeMatch[1] : ''} · ${person}</div></div>
+            <button id="confirmParsedEvent" class="comic-btn bg-[#D9531E] text-white px-3 py-1.5 text-xs font-bold">Add Event</button>
+          </div>
+        `;
+        document.getElementById('confirmParsedEvent').addEventListener('click', () => {
+          state.events.push({ id: 'e' + Date.now(), date: state.selectedDate, title: text, time: timeMatch ? timeMatch[1] : '', person });
+          saveState();
+          renderCalendar();
+          container.innerHTML = `<p class="text-sm font-bold text-[#1E6B7B]">Added to Calendar!</p>`;
+        });
+      }
+    });
+
+    // Init
+    document.getElementById('profileSelect').value = state.activeProfile;
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+    applyTheme();
+    applyProfilePermissions();
+    switchTab(state.activeTab);
+  </script>
+</body>
+</html>
