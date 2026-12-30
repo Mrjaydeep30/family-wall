@@ -2,1353 +2,1951 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Family Wall — Mission Control</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Family Wall</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #FAF6F0;
-      --card-bg: #FFFFFF;
-      --ink: #1B2A4A;
-      --accent: #D9531E;
-      --accent-soft: #F7B733;
-      --teal: #1E6B7B;
+      --bg-sky: #dff6ff;
+      --bg-lav: #ece8ff;
+      --bg-peach: #ffe9d6;
+      --ink: #111827;
+      --muted: #526074;
+      --card: rgba(255, 255, 255, 0.94);
+      --border: #111827;
+      --shadow: 0 5px 0 #111827;
+      --shadow-sm: 0 3px 0 #111827;
+      --accent: #f59e0b;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --radius: 20px;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      margin: 0;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
       color: var(--ink);
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 12% 15%, rgba(255, 214, 180, 0.45) 0%, transparent 40%),
-        radial-gradient(circle at 88% 20%, rgba(186, 224, 245, 0.45) 0%, transparent 42%),
-        radial-gradient(circle at 50% 90%, rgba(255, 232, 195, 0.35) 0%, transparent 45%),
-        radial-gradient(rgba(27, 42, 74, 0.14) 1px, transparent 1px),
-        radial-gradient(rgba(217, 83, 30, 0.12) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 92px 92px;
-      background-position: 0 0, 0 0, 0 0, 0 0, 28px 28px;
       min-height: 100vh;
+      background: linear-gradient(155deg, var(--bg-sky) 0%, var(--bg-lav) 48%, var(--bg-peach) 100%);
+      background-attachment: fixed;
+      padding: 14px 12px 92px;
       overflow-x: hidden;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      position: relative;
     }
 
-    body.space-night {
-      background-color: #0D152B;
-      background-image:
-        radial-gradient(circle at 18% 18%, rgba(56, 102, 184, 0.25) 0%, transparent 45%),
-        radial-gradient(circle at 82% 22%, rgba(130, 71, 181, 0.22) 0%, transparent 45%),
-        radial-gradient(rgba(255, 255, 255, 0.75) 1px, transparent 1px),
-        radial-gradient(rgba(255, 240, 190, 0.55) 1.5px, transparent 1.5px);
-      background-size: 100% 100%, 100% 100%, 75px 75px, 130px 130px;
-      background-position: 0 0, 0 0, 0 0, 32px 48px;
-      color: #F4F7FF;
-    }
-
-    .font-display { font-family: 'Fredoka', sans-serif; }
-    .font-clock { font-family: 'Space Mono', monospace; }
-
-    /* Neobrutalist retro-comic cards & buttons */
-    .comic-card {
-      background: var(--card-bg);
-      border: 3px solid var(--ink);
-      border-radius: 18px;
-      box-shadow: 4px 4px 0 var(--teal);
-      color: var(--ink);
-    }
-
-    body.space-night .comic-card {
-      background: #172342;
-      border-color: #4A649E;
-      box-shadow: 4px 4px 0 #070C1A;
-      color: #F4F7FF;
-    }
-
-    .comic-btn {
-      border: 3px solid var(--ink);
-      border-radius: 14px;
-      box-shadow: 3px 3px 0 var(--ink);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-    .comic-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-    body.space-night .comic-btn {
-      border-color: #5C7AC0;
-      box-shadow: 3px 3px 0 #070C1A;
-    }
-
-    .comic-input {
-      border: 2.5px solid var(--ink);
-      border-radius: 12px;
-      background: #FFFFFF;
-      color: #1B2A4A;
-      padding: 0.5rem 0.75rem;
-      outline: none;
-    }
-    .comic-input:focus {
-      box-shadow: 0 0 0 3px rgba(247, 183, 51, 0.5);
-    }
-    body.space-night .comic-input {
-      background: #0F1A36;
-      border-color: #5C7AC0;
-      color: #F4F7FF;
-    }
-
-    /* Fixed non-blocking space background layer */
-    .space-bg-layer {
+    /* Subtle solar system background */
+    .space-bg {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       overflow: hidden;
     }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-10px) rotate(2deg); }
-    }
-    @keyframes spinOrbit {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @keyframes rocketBlast {
-      0% { transform: translateY(40vh) scale(0.8); opacity: 0; }
-      15% { opacity: 1; }
-      100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
-    }
-    .float-slow { animation: floatSlow 6s ease-in-out infinite; }
-    .float-slow-2 { animation: floatSlow 8s ease-in-out infinite reverse; }
-
-    /* Background Solar System */
-    .solar-bg-container {
+    .orbit {
       position: absolute;
-      top: -110px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 560px;
-      height: 560px;
-      opacity: 0.28;
-    }
-    body.space-night .solar-bg-container { opacity: 0.42; }
-
-    .bg-orbit {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      border: 1.5px dashed rgba(27, 42, 74, 0.45);
+      border: 1.5px dashed rgba(17, 24, 39, 0.08);
       border-radius: 50%;
+      top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      animation: spinOrbit linear infinite;
     }
-    body.space-night .bg-orbit {
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-    .bg-planet {
+    .orbit-1 { width: 320px; height: 320px; }
+    .orbit-2 { width: 580px; height: 580px; }
+    .orbit-3 { width: 880px; height: 880px; }
+    .planet {
       position: absolute;
-      top: -6px;
-      left: 50%;
-      transform: translateX(-50%);
       border-radius: 50%;
-      border: 1.5px solid #1B2A4A;
+      opacity: 0.22;
+      animation: floatPlanet 18s ease-in-out infinite alternate;
+    }
+    .planet-sun { width: 120px; height: 120px; top: 38%; left: 50%; margin-left: -60px; background: radial-gradient(circle, #fde047, #f97316); }
+    .planet-1 { width: 18px; height: 18px; top: 28%; left: 18%; background: #38bdf8; }
+    .planet-2 { width: 28px; height: 28px; top: 68%; right: 16%; background: #a855f7; animation-delay: -5s; }
+    .planet-3 { width: 14px; height: 14px; top: 18%; right: 24%; background: #fb7185; animation-delay: -9s; }
+    @keyframes floatPlanet {
+      from { transform: translateY(0) translateX(0); }
+      to { transform: translateY(-16px) translateX(10px); }
     }
 
-    #rocketLaunchOverlay {
-      position: fixed;
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ================= HEADER & LIVE SKY ================= */
+    .wall-header {
+      position: relative;
+      border: 3px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 188px;
+      padding: 18px 18px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      background: linear-gradient(180deg, #1e293b 0%, #334155 100%);
+      transition: background 0.8s ease;
+    }
+    .wall-header.sky-day-sunny { background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 55%, #fef3c7 100%); }
+    .wall-header.sky-day-cloudy { background: linear-gradient(180deg, #64748b 0%, #94a3b8 55%, #cbd5e1 100%); }
+    .wall-header.sky-day-rain { background: linear-gradient(180deg, #334155 0%, #475569 65%, #64748b 100%); }
+    .wall-header.sky-day-snow { background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 65%, #f1f5f9 100%); }
+    .wall-header.sky-night-clear { background: linear-gradient(180deg, #090e1a 0%, #172038 65%, #24304c 100%); }
+    .wall-header.sky-night-cloudy { background: linear-gradient(180deg, #111827 0%, #1f2937 65%, #374151 100%); }
+    .wall-header.sky-night-rain { background: linear-gradient(180deg, #0b1120 0%, #1e293b 70%, #334155 100%); }
+    .wall-header.sky-night-snow { background: linear-gradient(180deg, #1e293b 0%, #334155 65%, #64748b 100%); }
+
+    /* Weather animation canvas behind header content */
+    #weatherSkyLayer {
+      position: absolute;
       inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .sky-sun {
+      position: absolute;
+      top: 14px;
+      right: 14%;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 30%, #facc15 70%, #f59e0b 100%);
+      box-shadow: 0 0 36px 14px rgba(250, 204, 21, 0.55);
+      animation: pulseSun 4s ease-in-out infinite alternate;
+    }
+    @keyframes pulseSun {
+      from { transform: scale(0.95); opacity: 0.92; }
+      to { transform: scale(1.06); opacity: 1; }
+    }
+    .sky-moon-orb {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      filter: drop-shadow(0 0 12px rgba(254, 249, 195, 0.8));
+      transition: left 0.8s ease, top 0.8s ease;
+    }
+    .sky-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      filter: blur(0.4px);
+      animation: driftCloud linear infinite;
+    }
+    .sky-cloud::before, .sky-cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .sky-cloud.dark { background: rgba(203, 213, 225, 0.45); }
+    @keyframes driftCloud {
+      from { transform: translateX(-140px); }
+      to { transform: translateX(calc(100vw + 140px)); }
+    }
+    .sky-raindrop {
+      position: absolute;
+      width: 2px;
+      height: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0), rgba(186,230,253,0.9));
+      animation: fallRain linear infinite;
+    }
+    @keyframes fallRain {
+      from { transform: translateY(-20px); }
+      to { transform: translateY(220px); }
+    }
+    .sky-snowflake {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      animation: fallSnow linear infinite;
+    }
+    @keyframes fallSnow {
+      from { transform: translateY(-12px) translateX(0); }
+      to { transform: translateY(210px) translateX(18px); }
+    }
+    .sky-star {
+      position: absolute;
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkleStar 2.6s ease-in-out infinite alternate;
+    }
+    @keyframes twinkleStar {
+      from { opacity: 0.25; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Moon surface arc at bottom of header */
+    .moon-surface {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -26px;
+      height: 48px;
+      background: #e2e8f0;
+      border-top: 3px solid var(--border);
+      border-radius: 50% 50% 0 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .crater {
+      position: absolute;
+      background: #cbd5e1;
+      border: 1.5px solid #94a3b8;
+      border-radius: 50%;
+    }
+
+    .header-top {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .wall-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2rem, 5.5vw, 3rem);
+      color: #fffdf5;
+      text-shadow: 0 3px 0 #111827, 0 6px 18px rgba(0,0,0,0.35);
+      line-height: 1.15;
+    }
+    .wall-tagline {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .profile-select {
+      appearance: none;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 28px 7px 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      max-width: 52%;
+      text-overflow: ellipsis;
+      background-image: linear-gradient(45deg, transparent 50%, #111827 50%), linear-gradient(135deg, #111827 50%, transparent 50%);
+      background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .clock-pill {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 5px 11px;
+      box-shadow: var(--shadow-sm);
+      text-align: right;
+      line-height: 1.15;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .clock-time {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .clock-date {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--teal);
+    }
+
+    /* ================= NAVIGATION ================= */
+    .top-nav {
       display: none;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 720px) {
+      .top-nav { display: grid; }
+      body { padding-bottom: 24px; }
+    }
+    .mobile-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 3px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 2px calc(8px + env(safe-area-inset-bottom));
+      backdrop-filter: blur(8px);
+    }
+    @media (min-width: 720px) {
+      .mobile-nav { display: none; }
+    }
+    .nav-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: 2.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 9px 6px;
+      cursor: pointer;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(13, 21, 43, 0.45);
-      z-index: 100;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .mobile-nav .nav-btn {
+      border-width: 2px;
+      border-color: transparent;
+      box-shadow: none;
+      background: transparent;
+      padding: 5px 3px;
+      font-size: 0.66rem;
+      flex: 1;
+    }
+    .nav-btn.active {
+      background: #fde047;
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.hidden-for-child,
+    .nav-btn.hidden-for-nonhost { display: none !important; }
+
+    /* ================= ALERTS & CARDS ================= */
+    #globalAlertsContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .alert-banner {
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .alert-reminder { background: #fef3c7; }
+    .alert-chore { background: #fee2e2; }
+    .alert-note { background: #e0f2fe; }
+
+    .card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 13px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease;
+    }
+    .btn:active { transform: translateY(2px); box-shadow: none; }
+    .btn-primary { background: #fde047; }
+    .btn-teal { background: #5eead4; }
+    .btn-danger { background: #fecaca; color: #7f1d1d; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 9px; }
+
+    .input, select.input, textarea.input {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 9px 11px;
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .form-row > * { min-width: 0; }
+    input[type="time"], input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      text-align: center;
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .tab-pane.active { display: flex; }
+
+    /* Member cards */
+    .member-card {
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .member-name { font-size: 1.05rem; font-weight: 900; }
+    .member-role { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .member-stars { font-size: 1.15rem; font-weight: 900; color: #d97706; }
+
+    /* Lists & Chores */
+    .item-row {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .member-chore-table {
+      background: #f8fafc;
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .member-chore-table.owner-table {
+      background: #fefce8;
+    }
+    .member-chore-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px dashed rgba(17, 24, 39, 0.2);
+    }
+    .chore-check {
+      width: 24px;
+      height: 24px;
+      accent-color: #0d9488;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .badge-pending { background: #fef3c7; }
+    .badge-done { background: #bbf7d0; }
+    .badge-declined { background: #fecaca; color: #7f1d1d; }
+    .badge-info { background: #e0f2fe; }
+
+    /* Progress bar */
+    .prog-track {
+      height: 12px;
+      background: #e2e8f0;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--teal);
+      transition: width 0.3s ease;
+    }
+    .prog-fill.warn { background: var(--amber); }
+    .prog-fill.over { background: var(--red); }
+
+    /* Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .cal-head {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--muted);
+    }
+    .cal-day {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      min-height: 54px;
+      min-width: 0;
+      overflow: hidden;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .cal-day.today { background: #fef3c7; }
+    .cal-day.selected { background: #bae6fd; }
+    .cal-day.muted { opacity: 0.35; }
+    .cal-dot {
+      font-size: 0.65rem;
+      background: #fde047;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 4px;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Toast & FX */
+    #toastContainer {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
       pointer-events: none;
     }
-    #rocketLaunchOverlay.active {
+    .toast {
+      pointer-events: auto;
+      background: #111827;
+      color: #fff;
+      border: 2.5px solid #fde047;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .rocket-animate {
-      animation: rocketBlast 2.1s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
-    }
-
-    /* Native-style Mobile Bottom Tab Bar */
-    .mobile-bottom-nav {
+    .fx-burst {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      background: #FFFFFF;
-      border-top: 3px solid var(--ink);
-      padding-bottom: env(safe-area-inset-bottom, 6px);
-      box-shadow: 0 -4px 12px rgba(27, 42, 74, 0.08);
+      font-size: 2.2rem;
+      pointer-events: none;
+      z-index: 95;
+      animation: fxFly 1.1s ease-out forwards;
     }
-    body.space-night .mobile-bottom-nav {
-      background: #172342;
-      border-top-color: #4A649E;
+    @keyframes fxFly {
+      from { transform: translate(-50%, 0) scale(0.9); opacity: 1; }
+      to { transform: translate(-50%, -180px) scale(1.4); opacity: 0; }
     }
-    .mobile-bottom-nav .tab-btn {
-      border: none;
-      box-shadow: none;
-      border-radius: 12px;
-      background: transparent !important;
-      color: inherit;
-    }
-    .mobile-bottom-nav .tab-btn.active-mobile-tab {
-      background: #F7B733 !important;
-      color: #1B2A4A !important;
-    }
+    .muted-note { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
   </style>
 </head>
-<body class="p-3 sm:p-5 pb-24 sm:pb-6">
-  <!-- Non-blocking Space & Solar System Background -->
-  <div class="space-bg-layer" aria-hidden="true">
-    <!-- Subtle Orbiting Solar System -->
-    <div class="solar-bg-container">
-      <div style="position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;background:#F7B733;border:2px solid #1B2A4A;box-shadow:0 0 24px rgba(247,183,51,0.7);"></div>
-      <div class="bg-orbit" style="width:120px;height:120px;animation-duration:10s;">
-        <div class="bg-planet" style="width:12px;height:12px;background:#A0A8B8;"></div>
-      </div>
-      <div class="bg-orbit" style="width:190px;height:190px;animation-duration:16s;">
-        <div class="bg-planet" style="width:16px;height:16px;background:#E8B87D;"></div>
-      </div>
-      <div class="bg-orbit" style="width:265px;height:265px;animation-duration:22s;">
-        <div class="bg-planet" style="width:18px;height:18px;background:#3B82F6;"></div>
-      </div>
-      <div class="bg-orbit" style="width:350px;height:350px;animation-duration:29s;">
-        <div class="bg-planet" style="width:15px;height:15px;background:#D9531E;"></div>
-      </div>
-      <div class="bg-orbit" style="width:450px;height:450px;animation-duration:38s;">
-        <div class="bg-planet" style="width:24px;height:24px;background:#E69F5C;"></div>
-      </div>
-      <div class="bg-orbit" style="width:540px;height:540px;animation-duration:48s;">
-        <div class="bg-planet" style="width:20px;height:20px;background:#7DD3FC;"></div>
-      </div>
-    </div>
-
-    <!-- Corner Space SVGs spread around viewport -->
-    <svg class="float-slow absolute top-5 left-4 w-16 sm:w-20 opacity-80" viewBox="0 0 80 80" fill="none">
-      <path d="M52 14a26 26 0 1 0 14 44A21 21 0 1 1 52 14Z" fill="#F7B733" stroke="#1B2A4A" stroke-width="3.5" stroke-linejoin="round"/>
-    </svg>
-
-    <svg class="float-slow-2 absolute top-8 right-4 w-20 sm:w-28 opacity-85" viewBox="0 0 120 90" fill="none">
-      <ellipse cx="60" cy="45" rx="52" ry="14" transform="rotate(-14 60 45)" stroke="#1B2A4A" stroke-width="4" fill="rgba(247,183,51,0.3)"/>
-      <circle cx="60" cy="45" r="24" fill="#A78BFA" stroke="#1B2A4A" stroke-width="4"/>
-    </svg>
-
-    <svg class="float-slow absolute bottom-10 left-4 w-16 sm:w-24 opacity-80" viewBox="0 0 100 60" fill="none">
-      <ellipse cx="50" cy="34" rx="38" ry="14" fill="#38BDF8" stroke="#1B2A4A" stroke-width="3.5"/>
-      <path d="M32 30c0-14 36-14 36 0" fill="#E0F2FE" stroke="#1B2A4A" stroke-width="3.5"/>
-      <circle cx="34" cy="36" r="3" fill="#F7B733"/>
-      <circle cx="50" cy="38" r="3" fill="#F7B733"/>
-      <circle cx="66" cy="36" r="3" fill="#F7B733"/>
-    </svg>
-
-    <svg class="float-slow-2 absolute bottom-8 right-5 w-16 sm:w-20 opacity-80" viewBox="0 0 80 80" fill="none">
-      <path d="M40 8l8 22 22 8-22 8-8 22-8-22-22-8 22-8 8-22z" fill="#F7B733" stroke="#1B2A4A" stroke-width="3.5" stroke-linejoin="round"/>
-    </svg>
+<body>
+  <div class="space-bg" aria-hidden="true">
+    <div class="orbit orbit-1"></div>
+    <div class="orbit orbit-2"></div>
+    <div class="orbit orbit-3"></div>
+    <div class="planet planet-sun"></div>
+    <div class="planet planet-1"></div>
+    <div class="planet planet-2"></div>
+    <div class="planet planet-3"></div>
   </div>
 
-  <!-- Main App Container -->
-  <div class="relative z-10 max-w-4xl mx-auto space-y-4">
-    <!-- Header -->
-    <header class="grid grid-cols-3 items-start sm:items-center gap-1.5 sm:gap-3">
-      <!-- Top Left: Who is using this? -->
-      <div class="flex flex-col items-start gap-1">
-        <span class="text-[11px] sm:text-xs font-semibold opacity-80 whitespace-nowrap">Who is using this?</span>
-        <select id="profileSelect" class="comic-input text-xs sm:text-base font-bold py-1.5 px-2.5 sm:py-1.5 sm:px-3">
-          <option value="Parent">Parent</option>
-          <option value="Partner">Partner</option>
-          <option value="Rushi">Rushi</option>
-        </select>
+  <div id="toastContainer"></div>
+
+  <div class="app-shell">
+    <!-- MOON HEADER WITH LIVE SKY & WEATHER ANIMATION -->
+    <header class="wall-header sky-day-cloudy" id="wallHeader">
+      <div id="weatherSkyLayer" aria-hidden="true"></div>
+      <div class="moon-surface" aria-hidden="true">
+        <div class="crater" style="width:26px;height:10px;top:8px;left:18%;"></div>
+        <div class="crater" style="width:18px;height:8px;top:14px;left:52%;"></div>
+        <div class="crater" style="width:28px;height:11px;top:7px;right:18%;"></div>
       </div>
 
-      <!-- Center: Family Wall Title -->
-      <div class="text-center pt-0.5 sm:pt-0">
-        <h1 class="font-display text-lg sm:text-4xl font-bold text-[#D9531E] tracking-tight leading-none drop-shadow-sm">Family Wall</h1>
-        <p class="text-[9px] sm:text-xs font-semibold opacity-75 mt-0.5 sm:mt-1">Mission control for your crew</p>
+      <div class="header-top">
+        <h1 class="wall-title">Family Wall</h1>
+        <p class="wall-tagline">Mission control for our family crew ✨</p>
       </div>
 
-      <!-- Top Right: Larger 12-Hour Live Clock & Date (Transparent background) -->
-      <div class="flex flex-col items-end">
-        <div id="liveDateTime" class="px-1 py-0.5 flex flex-col items-end text-right bg-transparent">
-          <span class="font-clock text-[11px] sm:text-2xl font-bold leading-tight tracking-tight whitespace-nowrap">--:--:-- --</span>
-          <span class="font-clock text-[9px] sm:text-2xl font-bold leading-tight opacity-85 mt-0.5 whitespace-nowrap">--- -- --- ----</span>
+      <div class="header-controls">
+        <select id="profileSelect" class="profile-select" aria-label="Switch Family Profile"></select>
+        <div class="clock-pill">
+          <div class="clock-time" id="clockTime">--:-- --</div>
+          <div class="clock-date" id="clockDate">---, -- --- ----</div>
         </div>
       </div>
     </header>
 
-    <!-- Navigation Tabs (Desktop / Tablet Top Bar) -->
-    <nav class="hidden sm:grid sm:grid-cols-7 gap-2">
-      <button data-tab="home" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
-        <span class="text-lg">🛰️</span><span>Home</span>
-      </button>
-      <button data-tab="calendar" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
-        <span class="text-lg">🪐</span><span>Calendar</span>
-      </button>
-      <button data-tab="text" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
-        <span class="text-lg">📡</span><span>Add from text</span>
-      </button>
-      <button data-tab="chores" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
-        <span class="text-lg">🚀</span><span>Chores</span>
-      </button>
-      <button data-tab="meals" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
-        <span class="text-lg">🌮</span><span>Meals</span>
-      </button>
-      <button data-tab="budget" class="tab-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
-        <span class="text-lg">💷</span><span>Budget</span>
-      </button>
-      <button type="button" class="theme-toggle-btn comic-btn bg-white text-[#1B2A4A] py-2.5 px-2 flex flex-col items-center justify-center text-xs font-bold">
-        <span class="theme-toggle-icon text-lg">🌙</span><span class="theme-toggle-label">Night</span>
-      </button>
+    <!-- DESKTOP TOP NAV -->
+    <nav class="top-nav" id="desktopNav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="home"><span class="ico">🛰️</span><span>Home</span></button>
+      <button class="nav-btn" data-tab="chores"><span class="ico">🚀</span><span>Chores</span></button>
+      <button class="nav-btn" data-tab="budget" data-budget-nav="true"><span class="ico">🪙</span><span>Budget</span></button>
+      <button class="nav-btn" data-tab="calendar"><span class="ico">🪐</span><span>Cal</span></button>
+      <button class="nav-btn" data-tab="meals"><span class="ico">☄️</span><span>Meals</span></button>
+      <button class="nav-btn" data-tab="lists"><span class="ico">🛸</span><span>Lists</span></button>
+      <button class="nav-btn" data-tab="notes"><span class="ico">🌠</span><span>Notes</span></button>
+      <button class="nav-btn" data-tab="family" data-host-nav="true"><span class="ico">👩‍🚀</span><span>Crew</span></button>
     </nav>
 
-    <!-- Native-style Fixed Bottom Navigation Bar (Mobile Only) -->
-    <nav class="mobile-bottom-nav sm:hidden flex items-center justify-around px-1 pt-1.5 pb-1">
-      <button data-tab="home" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
-        <span class="text-lg leading-none">🛰️</span><span class="mt-0.5">Home</span>
-      </button>
-      <button data-tab="calendar" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
-        <span class="text-lg leading-none">🪐</span><span class="mt-0.5">Calendar</span>
-      </button>
-      <button data-tab="text" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
-        <span class="text-lg leading-none">📡</span><span class="mt-0.5">Add</span>
-      </button>
-      <button data-tab="chores" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
-        <span class="text-lg leading-none">🚀</span><span class="mt-0.5">Chores</span>
-      </button>
-      <button data-tab="meals" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
-        <span class="text-lg leading-none">🌮</span><span class="mt-0.5">Meals</span>
-      </button>
-      <button data-tab="budget" class="tab-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold">
-        <span class="text-lg leading-none">💷</span><span class="mt-0.5">Budget</span>
-      </button>
-      <button type="button" class="theme-toggle-btn flex-1 py-1.5 px-1 flex flex-col items-center justify-center text-[10px] font-bold bg-transparent">
-        <span class="theme-toggle-icon text-lg leading-none">🌙</span><span class="theme-toggle-label mt-0.5">Night</span>
-      </button>
-    </nav>
+    <!-- GLOBAL ALERTS (Chore 1-min reminders, Note pop-ups, Tomorrow events) -->
+    <div id="globalAlertsContainer"></div>
 
-    <!-- TAB: HOME -->
-    <section id="tab-home" class="tab-panel space-y-4 hidden">
-      <div class="comic-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- ================= HOME TAB ================= -->
+    <section id="tab-home" class="tab-pane active">
+      <div class="grid-3" id="homeMembersGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>⭐ Family Chores Today</span>
+            <button class="btn btn-sm" data-goto="chores">Manage all</button>
+          </div>
+          <div id="homeChoresList"></div>
+        </div>
+
+        <div class="card" id="homeMealsCard">
+          <div class="card-title">
+            <span>☄️ Today's Meals</span>
+            <button class="btn btn-sm" data-goto="meals">Weekly plan</button>
+          </div>
+          <div id="homeMealsContent"></div>
+        </div>
+      </div>
+
+      <div class="card" id="homeQuickSpendCard">
+        <div class="card-title">
+          <span>🪙 Quick Log Spending</span>
+          <button class="btn btn-sm" data-goto="budget">Full budget</button>
+        </div>
+        <form id="quickSpendForm">
+          <div class="form-row">
+            <select id="qsMember" class="input" required></select>
+            <select id="qsCategory" class="input" required></select>
+            <input type="number" step="0.01" min="0.01" id="qsAmount" class="input" placeholder="Amount (£)" required />
+            <input type="text" id="qsNote" class="input" placeholder="Note (e.g. Milk & bread)" />
+          </div>
+          <button type="submit" class="btn btn-primary">Log Spending 🪙</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= CHORES TAB ================= -->
+    <section id="tab-chores" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>🚀 Add New Chore</span></div>
+        <form id="addChoreForm">
+          <div class="form-row">
+            <input type="text" id="choreTitle" class="input" placeholder="Chore name (e.g. Prayer)" required />
+            <select id="choreAssignee" class="input" required></select>
+            <input type="number" id="choreStars" class="input" value="10" min="1" max="100" placeholder="Stars" />
+          </div>
+          <div class="form-row">
+            <select id="choreRepeat" class="input">
+              <option value="daily">Every day</option>
+              <option value="weekdays">Weekdays (Mon–Fri)</option>
+              <option value="weekends">Weekends (Sat–Sun)</option>
+              <option value="weekly">Weekly</option>
+              <option value="once">One-off</option>
+            </select>
+            <input type="time" id="choreTime" class="input" value="07:30" />
+            <button type="submit" class="btn btn-primary">Add Chore</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📋 All Chores & Parent Approvals</span></div>
+        <div id="choresFullList"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>🏆 Reward Rules</span></div>
+          <div id="rewardsBox"></div>
+          <form id="addRuleForm" class="form-row" style="margin-top:10px;">
+            <input type="number" id="ruleStars" class="input" min="1" placeholder="Stars (e.g. 50)" required />
+            <input type="text" id="ruleReward" class="input" placeholder="Reward (e.g. Ice cream)" required />
+            <button type="submit" class="btn btn-teal">+ Add Rule</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>📊 Performance Report</span></div>
+          <div id="choreReportBox"></div>
+        </div>
+      </div>
+
+      <div class="card" id="deductPointsCard">
+        <div class="card-title"><span>➖ Deduct Points (Parents Only)</span></div>
+        <form id="deductPointsForm">
+          <div class="form-row">
+            <select id="deductChild" class="input" required></select>
+            <input type="number" id="deductAmount" class="input" min="1" max="100" value="5" placeholder="Stars to deduct" required />
+            <input type="text" id="deductReason" class="input" placeholder="Reason (e.g. Didn't tidy up)" required />
+            <button type="submit" class="btn btn-danger">Deduct Stars</button>
+          </div>
+        </form>
+        <div id="deductionLogList" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ================= BUDGET TAB (ADULTS ONLY) ================= -->
+    <section id="tab-budget" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>🪙 Log Expense (Adults Only)</span></div>
+        <form id="addExpenseForm">
+          <div class="form-row">
+            <select id="expMember" class="input" required></select>
+            <select id="expCategory" class="input" required></select>
+            <input type="number" step="0.01" min="0.01" id="expAmount" class="input" placeholder="Amount (£)" required />
+            <input type="date" id="expDate" class="input" required />
+          </div>
+          <div class="form-row">
+            <input type="text" id="expNote" class="input" placeholder="Description" />
+            <button type="submit" class="btn btn-primary">Save Expense 🪙</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📈 Monthly Spending Analysis</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-sm" id="budgetPrevMonth">◀</button>
+            <span id="budgetMonthLabel" style="font-size:0.9rem;min-width:110px;text-align:center;"></span>
+            <button class="btn btn-sm" id="budgetNextMonth">▶</button>
+          </div>
+        </div>
+        <div class="grid-3" id="budgetSummaryCards" style="margin-bottom:14px;"></div>
+        <div class="grid-2">
           <div>
-            <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Mission Dashboard</h2>
-            <p id="homeLiveDate" class="text-xs opacity-75">Tue 29 Dec 2026</p>
+            <h4 style="margin-bottom:8px;">Category Breakdown</h4>
+            <div id="budgetCategoryAnalysis"></div>
+          </div>
+          <div>
+            <h4 style="margin-bottom:8px;">Spending by Parent</h4>
+            <div id="budgetParentAnalysis"></div>
           </div>
         </div>
+      </div>
 
-        <!-- Member Points Row (ONLY name and points) -->
-        <div>
-          <h3 class="font-display text-lg font-bold mb-2">Family Points & Remaining Chores</h3>
-          <div id="homeMemberPoints" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-        </div>
-
-        <!-- Family Budget Table + Inline Log Spending Row (Parent/Partner only) -->
-        <div id="homeBudgetSection">
-          <h3 class="font-display text-lg font-bold mb-2">Family Budget (£)</h3>
-          <div class="border-2 border-[#1B2A4A] rounded-xl overflow-hidden bg-white text-[#1B2A4A]">
-            <table class="w-full text-sm text-left border-collapse">
-              <thead>
-                <tr class="bg-[#FFF4DC] border-b-2 border-[#1B2A4A] font-display">
-                  <th class="py-2 px-3">Allocated</th>
-                  <th class="py-2 px-3">Spent</th>
-                  <th class="py-2 px-3">Remaining</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="border-b-2 border-[#1B2A4A] font-bold">
-                  <td id="homeBudgetAllocated" class="py-2.5 px-3">£0.00</td>
-                  <td id="homeBudgetSpent" class="py-2.5 px-3 text-[#D9531E]">£0.00</td>
-                  <td id="homeBudgetRemaining" class="py-2.5 px-3 text-[#1E6B7B]">£0.00</td>
-                </tr>
-              </tbody>
-            </table>
-            <form id="homeLogExpenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 bg-[#FFF8EB]">
-              <input id="homeExpWhereInput" type="text" placeholder="Where? (e.g. Aldi)" class="comic-input sm:col-span-5 text-sm py-1.5" required />
-              <input id="homeExpAmountInput" type="number" step="0.01" min="0.01" placeholder="£ Amount" class="comic-input sm:col-span-2 text-sm py-1.5" required />
-              <select id="homeExpCategoryInput" class="comic-input sm:col-span-3 text-sm py-1.5" required></select>
-              <button type="submit" class="comic-btn bg-[#D9531E] text-white sm:col-span-2 py-1.5 font-display font-bold text-sm">Log £</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Today's Meals -->
-        <div>
-          <h3 class="font-display text-lg font-bold mb-2">Today's Meals</h3>
-          <div id="homeTodaysMeals" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm"></div>
-        </div>
+      <div class="card">
+        <div class="card-title"><span>🎯 Category Monthly Limits (£)</span></div>
+        <div id="budgetCategoriesList" class="grid-2"></div>
+        <form id="addCategoryForm" class="form-row" style="margin-top:12px;">
+          <input type="text" id="newCatName" class="input" placeholder="New category name" required />
+          <input type="number" step="1" min="1" id="newCatLimit" class="input" placeholder="Monthly limit (£)" required />
+          <button type="submit" class="btn btn-teal">+ Add Category</button>
+        </form>
       </div>
     </section>
 
-    <!-- TAB: CALENDAR -->
-    <section id="tab-calendar" class="tab-panel space-y-4">
-      <div class="comic-card p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-4">
-          <button id="prevMonthBtn" class="comic-btn bg-white text-[#1B2A4A] w-10 h-10 font-bold text-lg">‹</button>
-          <h2 id="calendarTitle" class="font-display text-2xl font-bold text-[#1E6B7B]">December 2026</h2>
-          <button id="nextMonthBtn" class="comic-btn bg-white text-[#1B2A4A] w-10 h-10 font-bold text-lg">›</button>
+    <!-- ================= CALENDAR TAB ================= -->
+    <section id="tab-calendar" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🪐 Family Calendar</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-sm" id="calPrevMonth">◀</button>
+            <span id="calMonthLabel" style="font-size:0.9rem;min-width:120px;text-align:center;"></span>
+            <button class="btn btn-sm" id="calNextMonth">▶</button>
+          </div>
         </div>
-
-        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold opacity-75 mb-2">
-          <div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div><div>Su</div>
-        </div>
-        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+        <div class="cal-grid" id="calGrid"></div>
       </div>
 
-      <div class="comic-card p-4 sm:p-5 space-y-3">
-        <h3 id="selectedDayLabel" class="font-display text-xl font-bold text-[#1E6B7B]">Tue 29 Dec</h3>
-        <div id="selectedDayEvents" class="space-y-2 text-sm"></div>
+      <div class="card">
+        <div class="card-title"><span>Add Event for <span id="calSelectedDateLabel"></span></span></div>
+        <form id="addEventForm">
+          <div class="form-row">
+            <input type="text" id="evTitle" class="input" placeholder="Event title (e.g. Movie Night)" required />
+            <input type="time" id="evStart" class="input" value="18:00" />
+            <input type="time" id="evEnd" class="input" value="20:00" />
+            <select id="evMember" class="input"></select>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Event 🪐</button>
+        </form>
+        <div id="calEventsList" style="margin-top:12px;"></div>
+      </div>
+    </section>
 
-        <form id="addEventForm" class="flex flex-wrap gap-2 pt-2">
-          <input id="eventTitleInput" type="text" placeholder="Add an event" class="comic-input flex-1 min-w-[160px]" required />
-          <input id="eventTimeInput" type="time" class="comic-input w-28" />
-          <select id="eventPersonInput" class="comic-input">
-            <option value="Everyone">Everyone</option>
-            <option value="Parent">Parent</option>
-            <option value="Partner">Partner</option>
-            <option value="Rushi">Rushi</option>
+    <!-- ================= MEALS TAB ================= -->
+    <section id="tab-meals" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>☄️ 7-Day Weekly Meal Preparation</span></div>
+        <p class="muted-note" style="margin-bottom:10px;">Plan Breakfast, Lunch, and Dinner for the whole week. Today's plan automatically appears on Home.</p>
+        <div id="weeklyMealsEditor"></div>
+      </div>
+    </section>
+
+    <!-- ================= LISTS TAB ================= -->
+    <section id="tab-lists" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>🛸 Shared Shopping List</span></div>
+        <form id="addListItemForm" class="form-row">
+          <input type="text" id="listItemInput" class="input" placeholder="Add item (e.g. Milk, Apples)" required />
+          <button type="submit" class="btn btn-primary">+ Add Item</button>
+        </form>
+        <div id="shoppingListContainer"></div>
+      </div>
+    </section>
+
+    <!-- ================= NOTES TAB ================= -->
+    <section id="tab-notes" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>🌠 Pin a Family Note</span></div>
+        <p class="muted-note" style="margin-bottom:8px;">Pops up on every other member's dashboard! If nobody marks it as read within <strong>24 hours</strong>, it automatically declines for the owner.</p>
+        <form id="addNoteForm">
+          <div class="form-row">
+            <textarea id="noteText" class="input" rows="2" placeholder="Write a note for the family..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Pin Note 🌠</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📌 Pinned Notes</span></div>
+        <div id="notesListContainer"></div>
+      </div>
+    </section>
+
+    <!-- ================= CREW / MANAGE FAMILY TAB (HOST ONLY) ================= -->
+    <section id="tab-family" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>👩‍🚀 Manage Family Members (Host)</span></div>
+        <form id="addMemberForm" class="form-row">
+          <select id="newMemberRole" class="input">
+            <option value="Adult">Adult</option>
+            <option value="Child">Child</option>
           </select>
-          <button type="submit" class="comic-btn bg-[#D9531E] text-white px-5 py-2 font-display font-bold">Add</button>
+          <button type="submit" class="btn btn-teal">+ Add Member</button>
         </form>
+        <div id="manageMembersList"></div>
       </div>
-    </section>
 
-    <!-- TAB: ADD FROM TEXT -->
-    <section id="tab-text" class="tab-panel space-y-4 hidden">
-      <div class="comic-card p-4 sm:p-5 space-y-3">
-        <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Add from text</h2>
-        <p class="text-sm opacity-80">Paste a school email, WhatsApp message, or sentence (e.g. <em>"Science club Thu 16:00 Rushi"</em> or <em>"Tidy room 20 stars Rushi"</em>).</p>
-        <textarea id="smartTextInput" rows="4" class="comic-input w-full" placeholder="Paste message here..."></textarea>
-        <button id="parseTextBtn" class="comic-btn bg-[#D9531E] text-white px-5 py-2 font-display font-bold">Parse Message</button>
-        <div id="parsedResults" class="space-y-2 pt-2"></div>
-      </div>
-    </section>
-
-    <!-- TAB: CHORES -->
-    <section id="tab-chores" class="tab-panel space-y-4 hidden">
-      <div class="comic-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Family Chores</h2>
-          <div id="choresSummaryPoints" class="flex flex-wrap gap-2 text-xs font-bold"></div>
-        </div>
-
-        <form id="addChoreForm" class="space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="choreTitleInput" type="text" placeholder="New chore" class="comic-input sm:col-span-4" required />
-            <input id="choreTimeInput" type="time" class="comic-input sm:col-span-2" title="Optional time" />
-            <select id="choreAssigneeInput" class="comic-input sm:col-span-2">
-              <option value="Rushi">Rushi</option>
-              <option value="Parent">Parent</option>
-              <option value="Partner">Partner</option>
-            </select>
-            <input id="chorePointsInput" type="number" min="1" value="10" placeholder="Stars" class="comic-input sm:col-span-2" required />
-            <select id="choreFreqInput" class="comic-input sm:col-span-2">
-              <option value="One-off">One-off</option>
-              <option value="Every day">Every day</option>
-            </select>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <input id="choreTreatInput" type="text" placeholder="Every day only: Sunday treat, e.g. 1 hr Nintendo" class="comic-input flex-1 min-w-[200px]" />
-            <button type="submit" class="comic-btn bg-[#D9531E] text-white px-5 py-2 font-display font-bold">Give chore</button>
-          </div>
+      <div class="card">
+        <div class="card-title"><span>🔐 Parent PIN Lock</span></div>
+        <p class="muted-note" style="margin-bottom:8px;">Default PIN is <strong>1234</strong>. Required for parent approvals on child devices.</p>
+        <form id="pinForm" class="form-row">
+          <input type="password" id="newPinInput" class="input" maxlength="6" placeholder="New PIN (4-6 digits)" required />
+          <button type="submit" class="btn btn-primary">Update PIN</button>
         </form>
-
-        <div id="choresList" class="space-y-2"></div>
-      </div>
-
-      <!-- Parent-Only: Negative Marking / Point Deductions -->
-      <div id="deductPointsSection" class="comic-card p-4 sm:p-5 space-y-3 border-red-400">
-        <div>
-          <h3 class="font-display text-xl font-bold text-red-600">Deduct Points (Parent Only)</h3>
-          <p class="text-xs opacity-75">Subtract earned stars for misbehaving or broken rules.</p>
-        </div>
-        <form id="deductPointsForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <select id="deductMemberInput" class="comic-input sm:col-span-3">
-            <option value="Rushi">Rushi</option>
-            <option value="Partner">Partner</option>
-            <option value="Parent">Parent</option>
-          </select>
-          <input id="deductReasonInput" type="text" placeholder="Reason (e.g. Misbehaved)" class="comic-input sm:col-span-5" required />
-          <input id="deductPointsInput" type="number" min="1" value="5" placeholder="Stars" class="comic-input sm:col-span-2" required />
-          <button type="submit" class="comic-btn bg-red-600 text-white sm:col-span-2 py-2 font-display font-bold">Deduct −</button>
-        </form>
-        <div id="deductionsList" class="space-y-2 pt-1"></div>
-      </div>
-    </section>
-
-    <!-- TAB: MEALS -->
-    <section id="tab-meals" class="tab-panel space-y-4 hidden">
-      <div class="comic-card p-4 sm:p-5 space-y-4">
-        <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Weekly Meal Plan</h2>
-        <div id="mealsGrid" class="space-y-3"></div>
-      </div>
-
-      <div class="comic-card p-4 sm:p-5 space-y-3">
-        <h3 class="font-display text-xl font-bold text-[#1E6B7B]">Shopping List</h3>
-        <form id="addShoppingForm" class="flex gap-2">
-          <input id="shoppingInput" type="text" placeholder="Add grocery item..." class="comic-input flex-1" required />
-          <button type="submit" class="comic-btn bg-[#D9531E] text-white px-4 py-2 font-display font-bold">Add</button>
-        </form>
-        <div id="shoppingList" class="space-y-1.5"></div>
-      </div>
-    </section>
-
-    <!-- TAB: BUDGET -->
-    <section id="tab-budget" class="tab-panel space-y-4 hidden">
-      <div class="comic-card p-4 sm:p-5 space-y-4">
-        <h2 class="font-display text-2xl font-bold text-[#1E6B7B]">Family Budget (£)</h2>
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF4DC] text-[#1B2A4A]">
-            <div class="text-xs font-bold opacity-75">Allocated</div>
-            <div id="budgetTotalAllocated" class="font-display text-xl sm:text-2xl font-bold">£0.00</div>
-          </div>
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFE4E1] text-[#1B2A4A]">
-            <div class="text-xs font-bold opacity-75">Spent</div>
-            <div id="budgetTotalSpent" class="font-display text-xl sm:text-2xl font-bold">£0.00</div>
-          </div>
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#E0F7EE] text-[#1B2A4A]">
-            <div class="text-xs font-bold opacity-75">Remaining</div>
-            <div id="budgetTotalRemaining" class="font-display text-xl sm:text-2xl font-bold">£0.00</div>
-          </div>
-        </div>
-
-        <!-- Add Category -->
-        <form id="addCategoryForm" class="flex flex-wrap gap-2 pt-2">
-          <input id="catNameInput" type="text" placeholder="New category (e.g. Petrol)" class="comic-input flex-1 min-w-[160px]" required />
-          <input id="catLimitInput" type="number" step="0.01" min="0" placeholder="Limit £" class="comic-input w-28" required />
-          <button type="submit" class="comic-btn bg-[#1E6B7B] text-white px-4 py-2 font-display font-bold">Add Category</button>
-        </form>
-
-        <!-- Category Progress Cards -->
-        <div id="budgetCategoriesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </div>
-
-      <!-- Log Spending -->
-      <div class="comic-card p-4 sm:p-5 space-y-3">
-        <h3 class="font-display text-xl font-bold text-[#1E6B7B]">Log Spending</h3>
-        <form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="expWhereInput" type="text" placeholder="Where? (e.g. Aldi, Shell)" class="comic-input sm:col-span-5" required />
-          <input id="expAmountInput" type="number" step="0.01" min="0.01" placeholder="£ Amount" class="comic-input sm:col-span-2" required />
-          <select id="expCategoryInput" class="comic-input sm:col-span-3" required></select>
-          <button type="submit" class="comic-btn bg-[#D9531E] text-white sm:col-span-2 py-2 font-display font-bold">Log £</button>
-        </form>
-        <div id="expensesList" class="space-y-2 pt-1"></div>
       </div>
     </section>
   </div>
 
-  <!-- Rocket Launch Overlay -->
-  <div id="rocketLaunchOverlay">
-    <div id="rocketBanner" class="font-display text-2xl sm:text-3xl font-bold px-5 py-2 rounded-2xl bg-[#F7B733] text-[#1B2A4A] border-4 border-[#1B2A4A] shadow-lg mb-4">
-      🚀 Mission Complete!
-    </div>
-    <svg id="rocketSvg" class="w-28 h-40" viewBox="0 0 100 160" fill="none">
-      <path d="M50 10 C32 38 26 68 26 104 L74 104 C74 68 68 38 50 10Z" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="5"/>
-      <path d="M50 10 C42 24 38 38 36 48 L64 48 C62 38 58 24 50 10Z" fill="#D9531E" stroke="#1B2A4A" stroke-width="4"/>
-      <circle cx="50" cy="70" r="11" fill="#38BDF8" stroke="#1B2A4A" stroke-width="4"/>
-      <path d="M26 84 L10 112 L28 106Z" fill="#D9531E" stroke="#1B2A4A" stroke-width="4"/>
-      <path d="M74 84 L90 112 L72 106Z" fill="#D9531E" stroke="#1B2A4A" stroke-width="4"/>
-      <path d="M38 106 L50 150 L62 106Z" fill="#F7B733" stroke="#D9531E" stroke-width="4"/>
-    </svg>
-  </div>
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <button class="nav-btn active" data-tab="home"><span class="ico">🛰️</span><span>Home</span></button>
+    <button class="nav-btn" data-tab="chores"><span class="ico">🚀</span><span>Chores</span></button>
+    <button class="nav-btn" data-tab="budget" data-budget-nav="true"><span class="ico">🪙</span><span>Budget</span></button>
+    <button class="nav-btn" data-tab="calendar"><span class="ico">🪐</span><span>Cal</span></button>
+    <button class="nav-btn" data-tab="meals"><span class="ico">☄️</span><span>Meals</span></button>
+    <button class="nav-btn" data-tab="lists"><span class="ico">🛸</span><span>Lists</span></button>
+    <button class="nav-btn" data-tab="notes"><span class="ico">🌠</span><span>Notes</span></button>
+    <button class="nav-btn" data-tab="family" data-host-nav="true"><span class="ico">👩‍🚀</span><span>Crew</span></button>
+  </nav>
 
   <script>
-    const STORAGE_KEY = 'family_wall_state_v4';
-    const MEMBERS = ['Parent', 'Partner', 'Rushi'];
-    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const STORAGE_KEY = 'family_wall_v2_state';
+    const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-    const DEFAULT_STATE = {
-      theme: 'light',
-      activeTab: 'calendar',
-      activeProfile: 'Parent',
-      viewYear: 2026,
-      viewMonth: 11, // December (0-indexed)
-      selectedDate: '2026-12-29',
-      events: [
-        { id: 'e1', date: '2026-12-30', title: 'Swimming Lesson', time: '16:00', person: 'Rushi' }
+    const defaultState = () => ({
+      activeMemberId: 'm_jaydeep',
+      pin: '1234',
+      members: [
+        { id: 'm_jaydeep', name: 'Jaydeep', role: 'Host', stars: 10 },
+        { id: 'm_jinal', name: 'Jinal', role: 'Adult', stars: 15 },
+        { id: 'm_rushi', name: 'Rushi', role: 'Child', stars: 10 }
       ],
       chores: [
-        { id: 'c1', title: 'Make bed', time: '07:30', assignee: 'Rushi', points: 10, freq: 'Every day', treat: '1 hr Nintendo', done: false, pendingApproval: false },
-        { id: 'c2', title: 'Unload dishwasher', time: '18:30', assignee: 'Partner', points: 15, freq: 'Every day', treat: '', done: false, pendingApproval: false },
-        { id: 'c3', title: 'Take out recycling', time: '20:00', assignee: 'Parent', points: 10, freq: 'One-off', treat: '', done: true, pendingApproval: false }
+        { id: 'c_1', title: 'Prayer', assigneeId: 'm_rushi', stars: 10, repeat: 'daily', time: '07:30', status: 'todo', lastCompletedDate: '' },
+        { id: 'c_2', title: 'Tidy Toys', assigneeId: 'm_rushi', stars: 5, repeat: 'weekdays', time: '18:00', status: 'todo', lastCompletedDate: '' },
+        { id: 'c_3', title: 'Unload Dishwasher', assigneeId: 'm_jinal', stars: 10, repeat: 'daily', time: '08:30', status: 'todo', lastCompletedDate: '' }
       ],
-      pointAdjustments: [],
-      meals: {
-        Mon: { breakfast: 'Porridge & berries', lunch: 'Cheese toasties', dinner: 'Spaghetti Bolognese' },
-        Tue: { breakfast: 'Pancakes & fruit', lunch: 'Ham wraps', dinner: 'Taco Tuesday' },
-        Wed: { breakfast: 'Weetabix & banana', lunch: 'Tomato soup & roll', dinner: 'Chicken Stir Fry' },
-        Thu: { breakfast: 'Scrambled eggs on toast', lunch: 'Pasta salad', dinner: 'Homemade Pizza' },
-        Fri: { breakfast: 'Cereal & yogurt', lunch: 'Tuna sandwiches', dinner: 'Fish & Chips' },
-        Sat: { breakfast: 'Bacon & egg rolls', lunch: 'Jacket potatoes', dinner: 'Curry Night' },
-        Sun: { breakfast: 'Croissants & jam', lunch: 'Leftovers picnic', dinner: 'Sunday Roast' }
-      },
-      shopping: [
-        { id: 's1', text: 'Milk', done: false },
-        { id: 's2', text: 'Apples', done: false }
+      rewardRules: [
+        { id: 'r_1', stars: 50, reward: 'Movie pick' },
+        { id: 'r_2', stars: 100, reward: '£5 Sunday treat' }
       ],
-      budgetCategories: [
-        { id: 'cat1', name: 'Groceries', limit: 400 },
-        { id: 'cat2', name: 'Bills', limit: 500 },
-        { id: 'cat3', name: 'Kids', limit: 150 },
-        { id: 'cat4', name: 'Fun', limit: 100 },
-        { id: 'cat5', name: 'Other', limit: 50 }
+      deductions: [],
+      choreNotifiedKeys: [],
+      categories: [
+        { name: 'Groceries', limit: 350 },
+        { name: 'Bills', limit: 500 },
+        { name: 'Kids', limit: 120 },
+        { name: 'Eating Out', limit: 150 },
+        { name: 'Transport', limit: 180 }
       ],
       expenses: [
-        { id: 'ex1', where: 'Aldi', amount: 64.50, categoryId: 'cat1', date: '2026-12-28' }
-      ]
-    };
+        { id: 'e_1', memberId: 'm_jaydeep', category: 'Groceries', amount: 48.50, date: new Date().toISOString().slice(0,10), note: 'Weekly fruit & veg' },
+        { id: 'e_2', memberId: 'm_jinal', category: 'Eating Out', amount: 24.00, date: new Date().toISOString().slice(0,10), note: 'Coffee & lunch' }
+      ],
+      events: [
+        { id: 'ev_1', title: 'Family Movie Night', date: getTomorrowISO(), start: '19:00', end: '21:00', member: 'Jaydeep' }
+      ],
+      meals: DAYS_OF_WEEK.reduce((acc, d) => {
+        acc[d] = { breakfast: 'Oats & berries', lunch: 'Wraps & salad', dinner: 'Pasta & veggies' };
+        return acc;
+      }, {}),
+      shoppingList: [
+        { id: 's_1', text: 'Milk (2L)', done: false },
+        { id: 's_2', text: 'Bananas', done: true }
+      ],
+      notes: []
+    });
+
+    function getTodayISO() { return new Date().toISOString().slice(0,10); }
+    function getTomorrowISO() {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      return d.toISOString().slice(0,10);
+    }
+    function getCurrentMonthKey() { return new Date().toISOString().slice(0,7); }
 
     let state = loadState();
+    let activeTab = 'home';
+    let budgetMonthKey = getCurrentMonthKey();
+    let calViewDate = new Date();
+    let calSelectedDate = getTodayISO();
+    let activeChoreBanners = [];
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return defaultState();
       }
     }
-
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
+    function getActiveMember() {
+      return state.members.find(m => m.id === state.activeMemberId) || state.members[0];
+    }
+    function isParent(member = getActiveMember()) {
+      return member && (member.role === 'Host' || member.role === 'Adult');
+    }
+    function isHost(member = getActiveMember()) {
+      return member && member.role === 'Host';
+    }
+    function adultMembers() {
+      return state.members.filter(m => m.role === 'Host' || m.role === 'Adult');
+    }
+    function childMembers() {
+      return state.members.filter(m => m.role === 'Child');
+    }
+
+    // ================= TOAST & FX =================
+    function showToast(msg, durationMs = 4500) {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button class="btn btn-sm" style="padding:2px 7px;">OK</button>`;
+      el.querySelector('button').onclick = () => el.remove();
+      c.appendChild(el);
+      if (durationMs > 0) setTimeout(() => el.remove(), durationMs);
+    }
+
+    function launchFX(emoji) {
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('div');
+        s.className = 'fx-burst';
+        s.textContent = emoji;
+        s.style.left = (25 + Math.random() * 50) + '%';
+        s.style.bottom = (15 + Math.random() * 20) + '%';
+        s.style.animationDelay = (i * 0.08) + 's';
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 1400);
+      }
+    }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
     }
 
-    function isParentProfile() {
-      return state.activeProfile === 'Parent' || state.activeProfile === 'Partner';
-    }
-
-    function getMemberPoints(member) {
-      const earned = state.chores
-        .filter(c => c.assignee === member && c.done)
-        .reduce((sum, c) => sum + Number(c.points || 0), 0);
-      const deducted = (state.pointAdjustments || [])
-        .filter(a => a.member === member)
-        .reduce((sum, a) => sum + Number(a.points || 0), 0);
-      return earned - deducted;
-    }
-
-    function launchRocket(message) {
-      const overlay = document.getElementById('rocketLaunchOverlay');
-      const banner = document.getElementById('rocketBanner');
-      const svg = document.getElementById('rocketSvg');
-      if (!overlay || !banner || !svg) return;
-      banner.textContent = message || '🚀 Mission Complete!';
-      overlay.classList.add('active');
-      svg.classList.remove('rocket-animate');
-      void svg.offsetWidth;
-      svg.classList.add('rocket-animate');
-      setTimeout(() => {
-        overlay.classList.remove('active');
-        svg.classList.remove('rocket-animate');
-      }, 2200);
-    }
-
-    function updateLiveClock() {
+    // ================= CLOCK =================
+    function updateClock() {
       const now = new Date();
-      const dateStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-      const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
-      const headerEl = document.getElementById('liveDateTime');
-      const homeEl = document.getElementById('homeLiveDate');
-      if (headerEl) {
-        headerEl.innerHTML = `
-          <span class="font-clock text-[11px] sm:text-2xl font-bold leading-tight tracking-tight whitespace-nowrap">${timeStr}</span>
-          <span class="font-clock text-[9px] sm:text-2xl font-bold leading-tight opacity-85 mt-0.5 whitespace-nowrap">${dateStr}</span>
-        `;
+      let h = now.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockTime').textContent = `${h}:${m} ${ampm}`;
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+    }
+
+    // ================= LIVE MOON PHASE & WEATHER SKY =================
+    function getMoonPhaseInfo(date = new Date()) {
+      const synodic = 29.53058867;
+      const knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
+      const days = (date - knownNewMoon) / 86400000;
+      const age = ((days % synodic) + synodic) % synodic;
+      const frac = age / synodic;
+      let emoji = '🌑';
+      if (frac < 0.06 || frac >= 0.94) emoji = '🌑';
+      else if (frac < 0.19) emoji = '🌒';
+      else if (frac < 0.31) emoji = '🌓';
+      else if (frac < 0.44) emoji = '🌔';
+      else if (frac < 0.56) emoji = '🌕';
+      else if (frac < 0.69) emoji = '🌖';
+      else if (frac < 0.81) emoji = '🌗';
+      else emoji = '🌘';
+      return { emoji, frac, isNewMoon: emoji === '🌑' };
+    }
+
+    function renderWeatherAnimation(code, isDay) {
+      const header = document.getElementById('wallHeader');
+      const layer = document.getElementById('weatherSkyLayer');
+      layer.innerHTML = '';
+
+      const isRain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+      const isSnow = (code >= 71 && code <= 77) || code === 85 || code === 86;
+      const isCloudy = code >= 1 && code <= 48;
+      const moon = getMoonPhaseInfo();
+
+      header.className = 'wall-header';
+      if (isDay) {
+        if (isSnow) header.classList.add('sky-day-snow');
+        else if (isRain) header.classList.add('sky-day-rain');
+        else if (isCloudy) header.classList.add('sky-day-cloudy');
+        else header.classList.add('sky-day-sunny');
+      } else {
+        if (isSnow) header.classList.add('sky-night-snow');
+        else if (isRain) header.classList.add('sky-night-rain');
+        else if (isCloudy) header.classList.add('sky-night-cloudy');
+        else header.classList.add('sky-night-clear');
       }
-      if (homeEl) homeEl.textContent = `${dateStr} · ${timeStr}`;
+
+      if (isDay && !isRain && !isSnow && !isCloudy) {
+        const sun = document.createElement('div');
+        sun.className = 'sky-sun';
+        layer.appendChild(sun);
+      }
+
+      if (!isDay) {
+        for (let i = 0; i < 28; i++) {
+          const st = document.createElement('div');
+          st.className = 'sky-star';
+          st.style.left = Math.random() * 100 + '%';
+          st.style.top = Math.random() * 75 + '%';
+          st.style.animationDelay = (Math.random() * 3) + 's';
+          layer.appendChild(st);
+        }
+        if (!moon.isNewMoon) {
+          const orb = document.createElement('div');
+          orb.className = 'sky-moon-orb';
+          orb.textContent = moon.emoji;
+          const xPct = 10 + moon.frac * 78;
+          const yPx = 14 + Math.sin(moon.frac * Math.PI) * -4 + 8;
+          orb.style.left = xPct + '%';
+          orb.style.top = yPx + 'px';
+          layer.appendChild(orb);
+        }
+      }
+
+      if (isCloudy || isRain || isSnow) {
+        const count = isRain ? 5 : 4;
+        for (let i = 0; i < count; i++) {
+          const cl = document.createElement('div');
+          cl.className = 'sky-cloud' + (!isDay || isRain ? ' dark' : '');
+          const w = 70 + Math.random() * 60;
+          const h = 24 + Math.random() * 14;
+          cl.style.width = w + 'px';
+          cl.style.height = h + 'px';
+          cl.style.top = (12 + i * 24) + 'px';
+          cl.style.animationDuration = (22 + Math.random() * 18) + 's';
+          cl.style.animationDelay = (-Math.random() * 20) + 's';
+          layer.appendChild(cl);
+        }
+      }
+
+      if (isRain) {
+        for (let i = 0; i < 26; i++) {
+          const drop = document.createElement('div');
+          drop.className = 'sky-raindrop';
+          drop.style.left = Math.random() * 100 + '%';
+          drop.style.animationDuration = (0.65 + Math.random() * 0.4) + 's';
+          drop.style.animationDelay = (-Math.random() * 1.2) + 's';
+          layer.appendChild(drop);
+        }
+      }
+
+      if (isSnow) {
+        for (let i = 0; i < 22; i++) {
+          const sf = document.createElement('div');
+          sf.className = 'sky-snowflake';
+          sf.style.left = Math.random() * 100 + '%';
+          sf.style.animationDuration = (2.8 + Math.random() * 2.5) + 's';
+          sf.style.animationDelay = (-Math.random() * 4) + 's';
+          layer.appendChild(sf);
+        }
+      }
     }
 
-    function applyTheme() {
-      const isNight = state.theme === 'night';
-      document.body.classList.toggle('space-night', isNight);
-      document.querySelectorAll('.theme-toggle-label').forEach(el => {
-        el.textContent = isNight ? 'Day' : 'Night';
-      });
-      document.querySelectorAll('.theme-toggle-icon').forEach(el => {
-        el.textContent = isNight ? '☀️' : '🌙';
-      });
+    async function fetchLiveWeather(lat = 50.7184, lon = -3.5339) {
+      const localHour = new Date().getHours();
+      const localIsDay = (localHour >= 6 && localHour < 19) ? 1 : 0;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        const data = await res.json();
+        if (!data.current_weather) {
+          renderWeatherAnimation(3, localIsDay);
+          return;
+        }
+        const code = data.current_weather.weathercode;
+        const isDay = typeof data.current_weather.is_day === 'number' ? data.current_weather.is_day : localIsDay;
+        renderWeatherAnimation(code, isDay);
+      } catch {
+        renderWeatherAnimation(3, localIsDay);
+      }
     }
 
+    // ================= NAVIGATION & PRIVACY =================
     function switchTab(tab) {
-      if (tab === 'solar') tab = 'calendar';
-      state.activeTab = tab;
-      saveState();
+      const me = getActiveMember();
+      if (tab === 'budget' && !isParent(me)) tab = 'home';
+      if (tab === 'family' && !isHost(me)) tab = 'home';
+      activeTab = tab;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+    }
 
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+    function applyChildPrivacy() {
+      const parent = isParent();
+      const host = isHost();
+      document.querySelectorAll('[data-budget-nav="true"]').forEach(btn => {
+        btn.classList.toggle('hidden-for-child', !parent);
+      });
+      document.querySelectorAll('[data-host-nav="true"]').forEach(btn => {
+        btn.classList.toggle('hidden-for-nonhost', !host);
+      });
+      const qs = document.getElementById('homeQuickSpendCard');
+      if (qs) qs.style.display = parent ? 'block' : 'none';
+      if (!parent && activeTab === 'budget') switchTab('home');
+      if (!host && activeTab === 'family') switchTab('home');
+    }
+
+    // ================= RENDER ALL =================
+    function renderAll() {
+      checkNoteAutoDecline();
+      applyChildPrivacy();
+      renderProfileSwitcher();
+      renderGlobalAlerts();
+      renderHome();
+      renderChores();
+      renderBudget();
+      renderCalendar();
+      renderMeals();
+      renderLists();
+      renderNotes();
+      renderFamily();
+    }
+
+    function renderProfileSwitcher() {
+      const sel = document.getElementById('profileSelect');
+      sel.innerHTML = state.members.map(m =>
+        `<option value="${m.id}" ${m.id === state.activeMemberId ? 'selected' : ''}>${escapeHtml(m.name)} (${m.role})</option>`
+      ).join('');
+    }
+
+    function renderGlobalAlerts() {
+      const box = document.getElementById('globalAlertsContainer');
+      const me = getActiveMember();
+      let html = '';
+
+      activeChoreBanners = activeChoreBanners.filter(b => b.expiresAt > Date.now());
+      activeChoreBanners.forEach(b => {
+        html += `<div class="alert-banner alert-chore">
+          <span>⏰ Time to finish: <strong>${escapeHtml(b.title)}</strong> (${b.time})</span>
+          <button class="btn btn-sm" onclick="dismissChoreBanner('${b.id}')">OK</button>
+        </div>`;
       });
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.classList.toggle('active-mobile-tab', isActive);
-        if (!btn.closest('.mobile-bottom-nav')) {
-          btn.style.background = isActive ? '#F7B733' : '';
-          btn.style.color = isActive ? '#1B2A4A' : '';
+      state.notes.forEach(n => {
+        if (n.status === 'declined') return;
+        if (n.ownerId !== me.id && !(n.readBy || []).includes(me.name)) {
+          html += `<div class="alert-banner alert-note">
+            <span>🌠 <strong>${escapeHtml(n.ownerName)}:</strong> ${escapeHtml(n.text)}</span>
+            <button class="btn btn-teal btn-sm" onclick="markNoteRead('${n.id}')">Mark as Read ✓</button>
+          </div>`;
         }
       });
 
-      renderAll();
+      const tmr = getTomorrowISO();
+      state.events.filter(e => e.date === tmr).forEach(e => {
+        html += `<div class="alert-banner alert-reminder">
+          <span>🔔 Reminder (Tomorrow): ${escapeHtml(e.title)} (${e.start}–${e.end}) · ${escapeHtml(e.member)}</span>
+        </div>`;
+      });
+
+      box.innerHTML = html;
+    }
+
+    window.dismissChoreBanner = function(id) {
+      activeChoreBanners = activeChoreBanners.filter(b => b.id !== id);
+      renderGlobalAlerts();
+    };
+
+    // ================= HOME =================
+    function isChoreDueToday(c) {
+      const day = new Date().getDay();
+      if (c.repeat === 'daily') return true;
+      if (c.repeat === 'weekdays') return day >= 1 && day <= 5;
+      if (c.repeat === 'weekends') return day === 0 || day === 6;
+      return true;
+    }
+
+    function canViewMemberChores(targetMember, viewer = getActiveMember()) {
+      if (!viewer || !targetMember) return false;
+      if (viewer.role === 'Host') return true;
+      if (viewer.role === 'Adult') return targetMember.id === viewer.id || targetMember.role === 'Child';
+      return targetMember.id === viewer.id;
     }
 
     function renderHome() {
-      const memberContainer = document.getElementById('homeMemberPoints');
-      if (memberContainer) {
-        memberContainer.innerHTML = MEMBERS.map(member => {
-          const pts = getMemberPoints(member);
-          const remaining = state.chores.filter(c => c.assignee === member && !c.done);
-          return `
-            <div class="border-2 border-[#1B2A4A] rounded-xl overflow-hidden bg-white text-[#1B2A4A]">
-              <div class="flex items-center justify-between px-3 py-2 bg-[#FFF4DC] border-b-2 border-[#1B2A4A]">
-                <span class="font-display font-bold text-base">${escapeHtml(member)}</span>
-                <span class="border-2 border-[#1B2A4A] rounded-lg px-2.5 py-0.5 bg-[#F7B733] font-display font-bold text-sm">⭐ ${pts}</span>
-              </div>
-              <div class="p-3 space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wide opacity-60">Remaining Chore</div>
-                ${remaining.length
-                  ? remaining.map(c => {
-                      const isPending = Boolean(c.pendingApproval);
-                      if (isPending) {
-                        return `
-                          <div class="rounded-lg border border-amber-400 bg-amber-50 p-2 text-xs space-y-1.5">
-                            <div class="flex items-start justify-between gap-2">
-                              <div>
-                                <div class="font-bold text-sm">${escapeHtml(c.title)}</div>
-                                <div class="text-amber-700 font-semibold">⏳ Waiting for parent approval</div>
-                              </div>
-                              <span class="font-bold whitespace-nowrap">⭐ ${c.points}</span>
-                            </div>
-                            ${isParentProfile() ? `
-                              <div class="flex gap-1.5">
-                                <button data-id="${c.id}" class="approve-chore-btn flex-1 rounded-md border border-[#1B2A4A] bg-emerald-500 text-white py-1 font-bold">Approve ✓</button>
-                                <button data-id="${c.id}" class="reject-chore-btn rounded-md border border-[#1B2A4A] bg-white text-[#1B2A4A] px-2.5 py-1 font-bold">Redo ↺</button>
-                              </div>
-                            ` : ''}
-                          </div>
-                        `;
-                      }
-                      return `
-                        <label class="flex items-start justify-between gap-2 cursor-pointer text-sm">
-                          <span class="flex items-start gap-2">
-                            <input type="checkbox" class="home-chore-check w-4 h-4 mt-0.5 accent-[#D9531E]" data-id="${c.id}" />
-                            <span>
-                              <span class="font-semibold">${escapeHtml(c.title)}</span>
-                              ${c.time ? `<span class="block text-xs opacity-70">🕒 ${escapeHtml(c.time)}</span>` : ''}
-                            </span>
-                          </span>
-                          <span class="text-xs font-bold whitespace-nowrap opacity-80">⭐ ${c.points}</span>
-                        </label>
-                      `;
-                    }).join('')
-                  : `<p class="text-xs italic opacity-65">All done! 🚀</p>`}
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        memberContainer.querySelectorAll('.home-chore-check').forEach(cb => {
-          cb.addEventListener('change', () => {
-            const chore = state.chores.find(x => x.id === cb.dataset.id);
-            if (!chore) return;
-            if (chore.assignee === 'Rushi' && !isParentProfile()) {
-              chore.pendingApproval = true;
-              chore.done = false;
-              saveState();
-              renderAll();
-              return;
-            }
-            chore.done = true;
-            chore.pendingApproval = false;
-            saveState();
-            launchRocket(`🚀 ${chore.assignee} earned ⭐ ${chore.points}!`);
-            renderAll();
-          });
-        });
-
-        memberContainer.querySelectorAll('.approve-chore-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const chore = state.chores.find(x => x.id === btn.dataset.id);
-            if (!chore) return;
-            chore.pendingApproval = false;
-            chore.done = true;
-            saveState();
-            launchRocket(`✅ Approved! ${chore.assignee} earned ⭐ ${chore.points}!`);
-            renderAll();
-          });
-        });
-
-        memberContainer.querySelectorAll('.reject-chore-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const chore = state.chores.find(x => x.id === btn.dataset.id);
-            if (!chore) return;
-            chore.pendingApproval = false;
-            chore.done = false;
-            saveState();
-            renderAll();
-          });
-        });
-      }
-
-      const totalAllocated = state.budgetCategories.reduce((s, c) => s + Number(c.limit || 0), 0);
-      const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const totalRemaining = totalAllocated - totalSpent;
-      const allocEl = document.getElementById('homeBudgetAllocated');
-      const spentEl = document.getElementById('homeBudgetSpent');
-      const remEl = document.getElementById('homeBudgetRemaining');
-      const catSel = document.getElementById('homeExpCategoryInput');
-      if (allocEl) allocEl.textContent = `£${totalAllocated.toFixed(2)}`;
-      if (spentEl) spentEl.textContent = `£${totalSpent.toFixed(2)}`;
-      if (remEl) remEl.textContent = `£${totalRemaining.toFixed(2)}`;
-      if (catSel) {
-        catSel.innerHTML = state.budgetCategories.map(c =>
-          `<option value="${c.id}">${escapeHtml(c.name)}</option>`
-        ).join('');
-      }
-
-      const mealsEl = document.getElementById('homeTodaysMeals');
-      if (mealsEl) {
-        const dayIndex = (new Date().getDay() + 6) % 7;
-        const todayKey = DAYS[dayIndex] || 'Mon';
-        const m = state.meals[todayKey] || { breakfast: '—', lunch: '—', dinner: '—' };
-        mealsEl.innerHTML = `
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-2.5 bg-[#FFF8EB] text-[#1B2A4A]">
-            <div class="text-xs font-bold opacity-70">Breakfast</div>
-            <div class="font-bold">${escapeHtml(m.breakfast || '—')}</div>
+      const mg = document.getElementById('homeMembersGrid');
+      mg.innerHTML = state.members.map(m => `
+        <div class="member-card">
+          <div>
+            <div class="member-name">${escapeHtml(m.name)}</div>
+            <div class="member-role">${m.role}</div>
           </div>
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-2.5 bg-[#FFF8EB] text-[#1B2A4A]">
-            <div class="text-xs font-bold opacity-70">Lunch</div>
-            <div class="font-bold">${escapeHtml(m.lunch || '—')}</div>
-          </div>
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-2.5 bg-[#FFF8EB] text-[#1B2A4A]">
-            <div class="text-xs font-bold opacity-70">Dinner</div>
-            <div class="font-bold">${escapeHtml(m.dinner || '—')}</div>
-          </div>
-        `;
-      }
-    }
-
-    function renderCalendar() {
-      const year = state.viewYear;
-      const month = state.viewMonth;
-      document.getElementById('calendarTitle').textContent = `${MONTH_NAMES[month]} ${year}`;
-
-      const firstDay = new Date(year, month, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      let html = '';
-      for (let i = 0; i < startOffset; i++) {
-        html += `<div></div>`;
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const isSelected = state.selectedDate === dateStr;
-        const hasEvents = state.events.some(e => e.date === dateStr);
-        html += `
-          <button data-date="${dateStr}" class="cal-day-btn comic-btn py-2 text-xs sm:text-sm font-bold flex flex-col items-center justify-center ${isSelected ? 'bg-[#D9531E] text-white' : 'bg-white text-[#1B2A4A]'}">
-            <span>${d}</span>
-            <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasEvents ? (isSelected ? 'bg-white' : 'bg-[#D9531E]') : 'bg-transparent'}"></span>
-          </button>
-        `;
-      }
-      document.getElementById('calendarGrid').innerHTML = html;
-
-      document.querySelectorAll('.cal-day-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedDate = btn.dataset.date;
-          saveState();
-          renderCalendar();
-        });
-      });
-
-      const selDateObj = new Date(state.selectedDate + 'T00:00:00');
-      const selLabel = isNaN(selDateObj) ? state.selectedDate : selDateObj.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-      document.getElementById('selectedDayLabel').textContent = selLabel;
-
-      const dayEvents = state.events.filter(e => e.date === state.selectedDate);
-      document.getElementById('selectedDayEvents').innerHTML = dayEvents.length
-        ? dayEvents.map(ev => `
-            <div class="flex items-center justify-between border-2 border-[#1B2A4A] rounded-xl px-3 py-2 bg-[#FFF8EB] text-[#1B2A4A]">
-              <div>
-                <div class="font-bold">${escapeHtml(ev.title)}</div>
-                <div class="text-xs opacity-75">${ev.time ? escapeHtml(ev.time) + ' · ' : ''}${escapeHtml(ev.person || 'Everyone')}</div>
-              </div>
-              <button data-id="${ev.id}" class="del-ev-btn text-xs font-bold text-[#D9531E]">Delete</button>
-            </div>
-          `).join('')
-        : `<p class="opacity-70">No events for this day.</p>`;
-
-      document.querySelectorAll('.del-ev-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.events = state.events.filter(e => e.id !== btn.dataset.id);
-          saveState();
-          renderCalendar();
-        });
-      });
-    }
-
-    function renderChores() {
-      document.getElementById('choresSummaryPoints').innerHTML = MEMBERS.map(m =>
-        `<span class="border-2 border-[#1B2A4A] rounded-lg px-2.5 py-1 bg-[#FFF4DC] text-[#1B2A4A]">${escapeHtml(m)}: ⭐ ${getMemberPoints(m)}</span>`
-      ).join('');
-
-      document.getElementById('choresList').innerHTML = state.chores.length
-        ? state.chores.map(c => {
-            const isPending = Boolean(c.pendingApproval);
-            const rowClass = c.done ? 'bg-[#E0F7EE] opacity-85' : (isPending ? 'bg-amber-50' : 'bg-[#FFF8EB]');
-            return `
-              <div class="flex flex-wrap items-center justify-between gap-2 border-2 border-[#1B2A4A] rounded-xl px-3 py-2.5 ${rowClass} text-[#1B2A4A]">
-                <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-[200px]">
-                  <input type="checkbox" class="chore-check w-5 h-5 mt-0.5 accent-[#D9531E]" data-id="${c.id}" ${c.done ? 'checked' : ''} ${isPending ? 'disabled' : ''} />
-                  <div>
-                    <div class="font-bold text-sm ${c.done ? 'line-through' : ''}">${escapeHtml(c.title)}${c.time ? ` <span class="text-xs font-semibold text-[#1E6B7B]">· 🕒 ${escapeHtml(c.time)}</span>` : ''}</div>
-                    <div class="text-xs opacity-75">${escapeHtml(c.assignee)} · ⭐ ${c.points} · ${escapeHtml(c.freq.toLowerCase())}${c.treat ? ` · 🎁 ${escapeHtml(c.treat)}` : ''}</div>
-                    ${isPending ? `<div class="text-xs font-bold text-amber-700 mt-0.5">⏳ Waiting for parent approval</div>` : ''}
-                  </div>
-                </label>
-                <div class="flex items-center gap-1.5">
-                  ${isPending && isParentProfile() ? `
-                    <button data-id="${c.id}" class="approve-chore-btn rounded-lg border-2 border-[#1B2A4A] bg-emerald-500 text-white px-2.5 py-1 text-xs font-bold">Approve ✓</button>
-                    <button data-id="${c.id}" class="reject-chore-btn rounded-lg border-2 border-[#1B2A4A] bg-white text-[#1B2A4A] px-2.5 py-1 text-xs font-bold">Redo ↺</button>
-                  ` : ''}
-                  <button data-id="${c.id}" class="del-chore-btn text-xs font-bold text-[#D9531E] ml-1">Delete</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<p class="text-sm opacity-70">No chores yet.</p>`;
-
-      document.querySelectorAll('.chore-check').forEach(cb => {
-        cb.addEventListener('change', () => {
-          const chore = state.chores.find(x => x.id === cb.dataset.id);
-          if (!chore) return;
-          if (cb.checked && chore.assignee === 'Rushi' && !isParentProfile()) {
-            chore.pendingApproval = true;
-            chore.done = false;
-            saveState();
-            renderAll();
-            return;
-          }
-          chore.done = cb.checked;
-          chore.pendingApproval = false;
-          saveState();
-          if (chore.done) launchRocket(`🚀 ${chore.assignee} earned ⭐ ${chore.points}!`);
-          renderAll();
-        });
-      });
-
-      document.querySelectorAll('#choresList .approve-chore-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const chore = state.chores.find(x => x.id === btn.dataset.id);
-          if (!chore) return;
-          chore.pendingApproval = false;
-          chore.done = true;
-          saveState();
-          launchRocket(`✅ Approved! ${chore.assignee} earned ⭐ ${chore.points}!`);
-          renderAll();
-        });
-      });
-
-      document.querySelectorAll('#choresList .reject-chore-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const chore = state.chores.find(x => x.id === btn.dataset.id);
-          if (!chore) return;
-          chore.pendingApproval = false;
-          chore.done = false;
-          saveState();
-          renderAll();
-        });
-      });
-
-      document.querySelectorAll('.del-chore-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.chores = state.chores.filter(c => c.id !== btn.dataset.id);
-          saveState();
-          renderAll();
-        });
-      });
-
-      const deductionsEl = document.getElementById('deductionsList');
-      if (deductionsEl) {
-        const list = state.pointAdjustments || [];
-        deductionsEl.innerHTML = list.length
-          ? list.map(a => `
-              <div class="flex items-center justify-between border-2 border-red-300 rounded-xl px-3 py-2 bg-red-50 text-[#1B2A4A] text-sm">
-                <div>
-                  <span class="font-bold text-red-700">−${Number(a.points)} ⭐</span>
-                  <span class="font-bold"> · ${escapeHtml(a.member)}</span>
-                  <span class="text-xs opacity-75"> · ${escapeHtml(a.reason)} (${escapeHtml(a.date || '')})</span>
-                </div>
-                <button data-id="${a.id}" class="del-deduct-btn text-xs font-bold text-red-600">×</button>
-              </div>
-            `).join('')
-          : `<p class="text-xs opacity-65">No point deductions recorded.</p>`;
-
-        deductionsEl.querySelectorAll('.del-deduct-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.pointAdjustments = (state.pointAdjustments || []).filter(x => x.id !== btn.dataset.id);
-            saveState();
-            renderAll();
-          });
-        });
-      }
-    }
-
-    function renderMeals() {
-      document.getElementById('mealsGrid').innerHTML = DAYS.map(day => {
-        const m = state.meals[day] || { breakfast: '', lunch: '', dinner: '' };
-        return `
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A]">
-            <div class="font-display font-bold text-[#1E6B7B] mb-2">${day}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input data-day="${day}" data-slot="breakfast" value="${escapeHtml(m.breakfast)}" placeholder="Breakfast" class="meal-input comic-input text-sm" />
-              <input data-day="${day}" data-slot="lunch" value="${escapeHtml(m.lunch)}" placeholder="Lunch" class="meal-input comic-input text-sm" />
-              <input data-day="${day}" data-slot="dinner" value="${escapeHtml(m.dinner)}" placeholder="Dinner" class="meal-input comic-input text-sm" />
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.querySelectorAll('.meal-input').forEach(inp => {
-        inp.addEventListener('input', () => {
-          const d = inp.dataset.day;
-          const s = inp.dataset.slot;
-          if (!state.meals[d]) state.meals[d] = { breakfast: '', lunch: '', dinner: '' };
-          state.meals[d][s] = inp.value;
-          saveState();
-        });
-      });
-
-      document.getElementById('shoppingList').innerHTML = state.shopping.map(item => `
-        <div class="flex items-center justify-between border-2 border-[#1B2A4A] rounded-xl px-3 py-1.5 bg-white text-[#1B2A4A]">
-          <label class="flex items-center gap-2 cursor-pointer flex-1">
-            <input type="checkbox" data-id="${item.id}" class="shop-check w-4 h-4 accent-[#D9531E]" ${item.done ? 'checked' : ''} />
-            <span class="text-sm font-medium ${item.done ? 'line-through opacity-60' : ''}">${escapeHtml(item.text)}</span>
-          </label>
-          <button data-id="${item.id}" class="del-shop-btn text-xs font-bold text-[#D9531E]">×</button>
+          <div class="member-stars">⭐ ${m.stars}</div>
         </div>
       `).join('');
 
-      document.querySelectorAll('.shop-check').forEach(cb => {
-        cb.addEventListener('change', () => {
-          const it = state.shopping.find(i => i.id === cb.dataset.id);
-          if (it) { it.done = cb.checked; saveState(); renderMeals(); }
-        });
+      const hc = document.getElementById('homeChoresList');
+      const todayISO = getTodayISO();
+      const me = getActiveMember();
+      const due = state.chores.filter(c => {
+        if (!isChoreDueToday(c)) return false;
+        const assignee = state.members.find(m => m.id === c.assigneeId);
+        return canViewMemberChores(assignee, me);
       });
-      document.querySelectorAll('.del-shop-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.shopping = state.shopping.filter(i => i.id !== btn.dataset.id);
-          saveState();
-          renderMeals();
-        });
-      });
-    }
-
-    function renderBudget() {
-      const totalAllocated = state.budgetCategories.reduce((s, c) => s + Number(c.limit || 0), 0);
-      const totalSpent = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const totalRemaining = totalAllocated - totalSpent;
-
-      document.getElementById('budgetTotalAllocated').textContent = `£${totalAllocated.toFixed(2)}`;
-      document.getElementById('budgetTotalSpent').textContent = `£${totalSpent.toFixed(2)}`;
-      document.getElementById('budgetTotalRemaining').textContent = `£${totalRemaining.toFixed(2)}`;
-
-      document.getElementById('expCategoryInput').innerHTML = state.budgetCategories.map(c =>
-        `<option value="${c.id}">${escapeHtml(c.name)}</option>`
-      ).join('');
-
-      document.getElementById('budgetCategoriesList').innerHTML = state.budgetCategories.map(cat => {
-        const spent = state.expenses.filter(e => e.categoryId === cat.id).reduce((s, e) => s + Number(e.amount || 0), 0);
-        const rem = Number(cat.limit || 0) - spent;
-        const pct = cat.limit > 0 ? Math.min(100, (spent / cat.limit) * 100) : 0;
-        const over = rem < 0;
-        return `
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-display font-bold text-base">${escapeHtml(cat.name)}</div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold">Limit £</span>
-                <input type="number" step="0.01" min="0" value="${cat.limit}" data-id="${cat.id}" class="cat-limit-edit comic-input w-20 py-0.5 px-1.5 text-xs font-bold" />
-                <button data-id="${cat.id}" class="del-cat-btn text-xs font-bold text-[#D9531E]">×</button>
-              </div>
-            </div>
-            <div class="w-full h-3 rounded-full bg-white border border-[#1B2A4A] overflow-hidden">
-              <div class="h-full ${over ? 'bg-red-500' : 'bg-[#1E6B7B]'}" style="width:${pct}%"></div>
-            </div>
-            <div class="flex justify-between text-xs font-bold">
-              <span>Spent: £${spent.toFixed(2)}</span>
-              <span class="${over ? 'text-red-600' : 'text-[#1E6B7B]'}">${over ? 'Over' : 'Left'}: £${Math.abs(rem).toFixed(2)}</span>
+      hc.innerHTML = due.length ? due.map(c => {
+        const assignee = state.members.find(m => m.id === c.assigneeId);
+        const doneToday = c.lastCompletedDate === todayISO && c.status === 'done';
+        const pending = c.status === 'pending';
+        return `<div class="item-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" class="chore-check" ${doneToday ? 'checked' : ''} onchange="toggleChoreTick('${c.id}')" />
+            <div>
+              <div style="font-weight:900;${doneToday ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escapeHtml(c.title)} <span class="muted-note">🕒 ${c.time}</span></div>
+              <div class="muted-note">${escapeHtml(assignee ? assignee.name : '')} · ⭐ ${c.stars} · ${c.repeat}</div>
             </div>
           </div>
-        `;
+          ${pending ? '<span class="badge badge-pending">⏳ Pending</span>' : doneToday ? '<span class="badge badge-done">✓ Done</span>' : ''}
+        </div>`;
+      }).join('') : '<p class="muted-note">All clear for today!</p>';
+
+      const dayName = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
+      const meal = state.meals[dayName] || { breakfast: '-', lunch: '-', dinner: '-' };
+      document.getElementById('homeMealsContent').innerHTML = `
+        <div class="item-row"><strong>🥞 Breakfast</strong><span>${escapeHtml(meal.breakfast)}</span></div>
+        <div class="item-row"><strong>🥗 Lunch</strong><span>${escapeHtml(meal.lunch)}</span></div>
+        <div class="item-row"><strong>🍽️ Dinner</strong><span>${escapeHtml(meal.dinner)}</span></div>
+      `;
+
+      const adults = adultMembers();
+      document.getElementById('qsMember').innerHTML = adults.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      document.getElementById('qsCategory').innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+    }
+
+    // ================= CHORES, REWARD RULES & DEDUCTIONS =================
+    window.toggleChoreTick = function(id) {
+      const c = state.chores.find(x => x.id === id);
+      if (!c) return;
+      const me = getActiveMember();
+      const todayISO = getTodayISO();
+
+      if (c.status === 'done' && c.lastCompletedDate === todayISO) {
+        c.status = 'todo';
+        c.lastCompletedDate = '';
+      } else if (isParent(me)) {
+        c.status = 'done';
+        c.lastCompletedDate = todayISO;
+        const assignee = state.members.find(m => m.id === c.assigneeId);
+        if (assignee) assignee.stars += Number(c.stars || 0);
+        launchFX('🚀');
+        showToast(`🚀 "${c.title}" completed! +${c.stars} stars`);
+      } else {
+        c.status = 'pending';
+        showToast(`⏳ "${c.title}" sent for Parent approval!`);
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.approveChore = function(id, approved) {
+      const c = state.chores.find(x => x.id === id);
+      if (!c) return;
+      if (!isParent()) {
+        const entered = prompt('Enter Parent PIN:');
+        if (entered !== state.pin) { showToast('❌ Incorrect PIN'); return; }
+      }
+      if (approved) {
+        c.status = 'done';
+        c.lastCompletedDate = getTodayISO();
+        const assignee = state.members.find(m => m.id === c.assigneeId);
+        if (assignee) assignee.stars += Number(c.stars || 0);
+        launchFX('🚀');
+        showToast(`✅ Approved "${c.title}"!`);
+      } else {
+        c.status = 'todo';
+        showToast(`↩ Sent "${c.title}" back to redo.`);
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.deleteChore = function(id) {
+      state.chores = state.chores.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    window.deleteRule = function(id) {
+      state.rewardRules = state.rewardRules.filter(r => r.id !== id);
+      saveState();
+      renderChores();
+    };
+
+    function renderChores() {
+      const me = getActiveMember();
+      const assignable = state.members.filter(m => canViewMemberChores(m, me));
+      document.getElementById('choreAssignee').innerHTML = assignable.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+
+      // Separate table/card per member filtered by role visibility: Host first, then remaining visible members
+      const orderedMembers = assignable.sort((a, b) => {
+        if (a.role === 'Host' && b.role !== 'Host') return -1;
+        if (b.role === 'Host' && a.role !== 'Host') return 1;
+        return 0;
+      });
+
+      const list = document.getElementById('choresFullList');
+      list.innerHTML = orderedMembers.map(member => {
+        const memberChores = state.chores.filter(c => c.assigneeId === member.id);
+        const rows = memberChores.length
+          ? memberChores.map(c => {
+              const pendingBtns = c.status === 'pending' && isParent()
+                ? `<button class="btn btn-teal btn-sm" onclick="approveChore('${c.id}', true)">Approve</button>
+                   <button class="btn btn-sm" onclick="approveChore('${c.id}', false)">Redo</button>`
+                : '';
+              return `<div class="item-row" style="flex-wrap:wrap;margin-bottom:6px;">
+                <div>
+                  <strong>${escapeHtml(c.title)}</strong> <span class="muted-note">🕒 ${c.time} · ${c.repeat}</span>
+                  <div class="muted-note">⭐ ${c.stars} stars</div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  ${c.status === 'pending' ? '<span class="badge badge-pending">⏳ Pending</span>' : c.status === 'done' && c.lastCompletedDate === getTodayISO() ? '<span class="badge badge-done">✓ Done</span>' : ''}
+                  ${pendingBtns}
+                  <button class="btn btn-danger btn-sm" onclick="deleteChore('${c.id}')">✕</button>
+                </div>
+              </div>`;
+            }).join('')
+          : '<p class="muted-note">No chores assigned yet.</p>';
+
+        return `<div class="member-chore-table ${member.role === 'Host' ? 'owner-table' : ''}">
+          <div class="member-chore-header">
+            <strong>${member.role === 'Host' ? '👑 ' : ''}${escapeHtml(member.name)} (${member.role})</strong>
+            <span class="badge badge-info">⭐ ${member.stars}</span>
+          </div>
+          ${rows}
+        </div>`;
       }).join('');
 
-      document.querySelectorAll('.cat-limit-edit').forEach(inp => {
-        inp.addEventListener('change', () => {
-          const cat = state.budgetCategories.find(c => c.id === inp.dataset.id);
-          if (cat) { cat.limit = Math.max(0, Number(inp.value || 0)); saveState(); renderAll(); }
-        });
-      });
+      // Reward rules
+      document.getElementById('rewardsBox').innerHTML = state.rewardRules.length
+        ? state.rewardRules.map(r => `
+          <div class="item-row">
+            <span>⭐ ${r.stars} stars</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong>${escapeHtml(r.reward)}</strong>
+              ${isParent() ? `<button class="btn btn-danger btn-sm" onclick="deleteRule('${r.id}')">✕</button>` : ''}
+            </div>
+          </div>
+        `).join('')
+        : '<p class="muted-note">No reward rules yet. Add one below!</p>';
 
-      document.querySelectorAll('.del-cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.budgetCategories = state.budgetCategories.filter(c => c.id !== btn.dataset.id);
-          state.expenses = state.expenses.filter(e => e.categoryId !== btn.dataset.id);
-          saveState();
-          renderAll();
-        });
-      });
+      const addRuleForm = document.getElementById('addRuleForm');
+      if (addRuleForm) addRuleForm.style.display = isParent() ? 'grid' : 'none';
 
-      document.getElementById('expensesList').innerHTML = state.expenses.length
-        ? state.expenses.map(ex => {
-            const cat = state.budgetCategories.find(c => c.id === ex.categoryId);
-            return `
-              <div class="flex items-center justify-between border-2 border-[#1B2A4A] rounded-xl px-3 py-2 bg-white text-[#1B2A4A] text-sm">
-                <div>
-                  <span class="font-bold">${escapeHtml(ex.where)}</span>
-                  <span class="text-xs opacity-75"> · ${escapeHtml(cat ? cat.name : 'Other')} · ${escapeHtml(ex.date || '')}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="font-display font-bold text-[#D9531E]">£${Number(ex.amount).toFixed(2)}</span>
-                  <button data-id="${ex.id}" class="del-exp-btn text-xs font-bold text-[#D9531E]">×</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<p class="text-sm opacity-70">No spending logged yet.</p>`;
+      // Deduction card (Parents only)
+      const deductCard = document.getElementById('deductPointsCard');
+      if (isParent()) {
+        deductCard.style.display = 'block';
+        const kids = childMembers();
+        const sel = document.getElementById('deductChild');
+        sel.innerHTML = kids.length
+          ? kids.map(k => `<option value="${k.id}">${escapeHtml(k.name)} (⭐ ${k.stars})</option>`).join('')
+          : '<option value="">No child accounts</option>';
 
-      document.querySelectorAll('.del-exp-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.expenses = state.expenses.filter(e => e.id !== btn.dataset.id);
-          saveState();
-          renderAll();
-        });
-      });
-    }
-
-    function renderAll() {
-      renderHome();
-      renderCalendar();
-      renderChores();
-      renderMeals();
-      renderBudget();
-    }
-
-    function applyProfilePermissions() {
-      const isChild = state.activeProfile === 'Rushi';
-      const homeBudgetSection = document.getElementById('homeBudgetSection');
-      const deductSection = document.getElementById('deductPointsSection');
-
-      document.querySelectorAll('.tab-btn[data-tab="budget"]').forEach(btn => {
-        btn.classList.toggle('hidden', isChild);
-      });
-      if (homeBudgetSection) homeBudgetSection.classList.toggle('hidden', isChild);
-      if (deductSection) deductSection.classList.toggle('hidden', isChild);
-
-      if (isChild && state.activeTab === 'budget') {
-        switchTab('home');
+        document.getElementById('deductionLogList').innerHTML = (state.deductions || []).slice(0, 5).map(d => `
+          <div class="item-row">
+            <span><strong>${escapeHtml(d.childName)}</strong> · ${escapeHtml(d.reason)}</span>
+            <span class="badge badge-declined">-${d.amount} ⭐</span>
+          </div>
+        `).join('');
       } else {
-        renderAll();
+        deductCard.style.display = 'none';
       }
+
+      const total = state.chores.length;
+      const done = state.chores.filter(c => c.status === 'done' && c.lastCompletedDate === getTodayISO()).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('choreReportBox').innerHTML = `
+        <p style="font-weight:800;">Today's Progress: ${done}/${total} (${pct}%)</p>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      `;
     }
 
-    // Event Listeners
-    document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.theme = state.theme === 'light' ? 'night' : 'light';
-        saveState();
-        applyTheme();
-      });
-    });
+    // ================= FAMILY / CREW TAB (HOST ONLY) =================
+    function renderFamily() {
+      const box = document.getElementById('manageMembersList');
+      if (!box) return;
+      box.innerHTML = state.members.map(m => `
+        <div class="item-row">
+          <input type="text" class="input" style="max-width:180px;" value="${escapeHtml(m.name)}" onchange="renameMember('${m.id}', this.value)" />
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-info">${m.role}</span>
+            ${m.role !== 'Host' ? `<button class="btn btn-danger btn-sm" onclick="deleteMember('${m.id}')">Delete</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
 
-    document.getElementById('profileSelect').addEventListener('change', e => {
-      state.activeProfile = e.target.value;
+    window.renameMember = function(id, name) {
+      const m = state.members.find(x => x.id === id);
+      if (m && name.trim()) { m.name = name.trim(); saveState(); renderAll(); }
+    };
+    window.deleteMember = function(id) {
+      state.members = state.members.filter(m => m.id !== id);
+      if (state.activeMemberId === id) state.activeMemberId = state.members[0].id;
       saveState();
-      applyProfilePermissions();
+      renderAll();
+    };
+
+    function checkChoreTimes() {
+      const now = new Date();
+      const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const todayISO = getTodayISO();
+
+      state.chores.filter(isChoreDueToday).forEach(c => {
+        if (c.lastCompletedDate === todayISO && c.status === 'done') return;
+        const key = `${c.id}_${todayISO}_${hhmm}`;
+        if (c.time === hhmm && !state.choreNotifiedKeys.includes(key)) {
+          state.choreNotifiedKeys.push(key);
+          activeChoreBanners.push({ id: key, title: c.title, time: c.time, expiresAt: Date.now() + 60000 });
+          showToast(`⏰ Time to finish: ${c.title} (${c.time})`, 60000);
+          saveState();
+          renderGlobalAlerts();
+        }
+      });
+    }
+
+    // ================= BUDGET (ADULTS ONLY) =================
+    function renderBudget() {
+      const adults = adultMembers();
+      document.getElementById('expMember').innerHTML = adults.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      document.getElementById('expCategory').innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      if (!document.getElementById('expDate').value) document.getElementById('expDate').value = getTodayISO();
+
+      const [yr, mo] = budgetMonthKey.split('-').map(Number);
+      document.getElementById('budgetMonthLabel').textContent = new Date(yr, mo - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+
+      const monthExpenses = state.expenses.filter(e => (e.date || '').startsWith(budgetMonthKey));
+      const totalSpent = monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalLimit = state.categories.reduce((s, c) => s + Number(c.limit || 0), 0);
+      const remaining = totalLimit - totalSpent;
+
+      const byCat = {};
+      state.categories.forEach(c => byCat[c.name] = 0);
+      monthExpenses.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0); });
+      const topCat = Object.entries(byCat).sort((a,b) => b[1] - a[1])[0] || ['None', 0];
+
+      document.getElementById('budgetSummaryCards').innerHTML = `
+        <div class="member-card"><div><div class="member-role">Total Spent</div><div class="member-name">£${totalSpent.toFixed(2)}</div></div></div>
+        <div class="member-card"><div><div class="member-role">Total Limit</div><div class="member-name">£${totalLimit.toFixed(2)}</div></div></div>
+        <div class="member-card"><div><div class="member-role">${remaining >= 0 ? 'Remaining' : 'Over Budget'}</div><div class="member-name" style="color:${remaining >= 0 ? 'var(--teal)' : 'var(--red)'}">£${Math.abs(remaining).toFixed(2)}</div></div></div>
+        <div class="member-card"><div><div class="member-role">Top Category</div><div class="member-name">${escapeHtml(topCat[0])}</div></div></div>
+      `;
+
+      document.getElementById('budgetCategoryAnalysis').innerHTML = state.categories.map(c => {
+        const spent = byCat[c.name] || 0;
+        const pctOfLimit = c.limit > 0 ? Math.min(100, Math.round((spent / c.limit) * 100)) : 0;
+        const sharePct = totalSpent > 0 ? Math.round((spent / totalSpent) * 100) : 0;
+        const cls = pctOfLimit > 100 ? 'over' : pctOfLimit >= 80 ? 'warn' : '';
+        return `<div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:800;">
+            <span>${escapeHtml(c.name)} (${sharePct}%)</span>
+            <span>£${spent.toFixed(2)} / £${Number(c.limit).toFixed(2)}</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill ${cls}" style="width:${pctOfLimit}%"></div></div>
+        </div>`;
+      }).join('');
+
+      const byParent = {};
+      adults.forEach(a => byParent[a.id] = { name: a.name, total: 0 });
+      monthExpenses.forEach(e => {
+        if (byParent[e.memberId]) byParent[e.memberId].total += Number(e.amount || 0);
+      });
+      document.getElementById('budgetParentAnalysis').innerHTML = Object.values(byParent).map(p => {
+        const pct = totalSpent > 0 ? Math.round((p.total / totalSpent) * 100) : 0;
+        return `<div class="item-row"><strong>${escapeHtml(p.name)}</strong><span>£${p.total.toFixed(2)} (${pct}%)</span></div>`;
+      }).join('');
+
+      document.getElementById('budgetCategoriesList').innerHTML = state.categories.map((c, idx) => {
+        const spent = byCat[c.name] || 0;
+        const diff = c.limit - spent;
+        const pct = c.limit > 0 ? Math.min(100, Math.round((spent / c.limit) * 100)) : 0;
+        const cls = diff < 0 ? 'over' : pct >= 80 ? 'warn' : '';
+        return `<div class="card" style="padding:12px;box-shadow:var(--shadow-sm);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>${escapeHtml(c.name)}</strong>
+            <span style="font-size:0.82rem;font-weight:800;color:${diff < 0 ? 'var(--red)' : 'var(--teal)'}">
+              ${diff >= 0 ? `£${diff.toFixed(2)} left` : `Over by £${Math.abs(diff).toFixed(2)}`}
+            </span>
+          </div>
+          <div class="prog-track"><div class="prog-fill ${cls}" style="width:${pct}%"></div></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+            <span class="muted-note">Limit £</span>
+            <input type="number" class="input" style="padding:4px 8px;max-width:90px;" value="${c.limit}" onchange="updateCategoryLimit(${idx}, this.value)" />
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.updateCategoryLimit = function(idx, val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        state.categories[idx].limit = num;
+        saveState();
+        renderBudget();
+      }
+    };
+
+    // ================= CALENDAR =================
+    function renderCalendar() {
+      const yr = calViewDate.getFullYear();
+      const mo = calViewDate.getMonth();
+      document.getElementById('calMonthLabel').textContent = calViewDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      document.getElementById('calSelectedDateLabel').textContent = calSelectedDate;
+      document.getElementById('evMember').innerHTML = state.members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
+
+      const grid = document.getElementById('calGrid');
+      const headers = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<div class="cal-head">${d}</div>`).join('');
+      const firstDay = new Date(yr, mo, 1).getDay();
+      const offset = (firstDay + 6) % 7;
+      const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+      const todayISO = getTodayISO();
+
+      let cells = '';
+      for (let i = 0; i < offset; i++) cells += `<div class="cal-day muted"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const evs = state.events.filter(e => e.date === iso);
+        cells += `<div class="cal-day ${iso === todayISO ? 'today' : ''} ${iso === calSelectedDate ? 'selected' : ''}" onclick="selectCalDay('${iso}')">
+          <span>${d}</span>
+          ${evs.slice(0,2).map(e => `<div class="cal-dot">${escapeHtml(e.title)}</div>`).join('')}
+        </div>`;
+      }
+      grid.innerHTML = headers + cells;
+
+      const dayEvents = state.events.filter(e => e.date === calSelectedDate);
+      document.getElementById('calEventsList').innerHTML = dayEvents.length
+        ? dayEvents.map(e => `<div class="item-row">
+            <div><strong>${escapeHtml(e.title)}</strong> <span class="muted-note">(${e.start}–${e.end}) · ${escapeHtml(e.member)}</span></div>
+            <button class="btn btn-danger btn-sm" onclick="deleteEvent('${e.id}')">✕</button>
+          </div>`).join('')
+        : '<p class="muted-note">No events on this day.</p>';
+    }
+    window.selectCalDay = function(iso) { calSelectedDate = iso; renderCalendar(); };
+    window.deleteEvent = function(id) { state.events = state.events.filter(e => e.id !== id); saveState(); renderAll(); };
+
+    // ================= MEALS =================
+    function renderMeals() {
+      const c = document.getElementById('weeklyMealsEditor');
+      c.innerHTML = DAYS_OF_WEEK.map(day => {
+        const m = state.meals[day] || { breakfast:'', lunch:'', dinner:'' };
+        return `<div class="item-row" style="flex-direction:column;align-items:stretch;">
+          <strong style="margin-bottom:6px;">${day}</strong>
+          <div class="form-row" style="margin-bottom:0;">
+            <input class="input" value="${escapeHtml(m.breakfast)}" placeholder="Breakfast" onchange="updateMeal('${day}','breakfast',this.value)" />
+            <input class="input" value="${escapeHtml(m.lunch)}" placeholder="Lunch" onchange="updateMeal('${day}','lunch',this.value)" />
+            <input class="input" value="${escapeHtml(m.dinner)}" placeholder="Dinner" onchange="updateMeal('${day}','dinner',this.value)" />
+          </div>
+        </div>`;
+      }).join('');
+    }
+    window.updateMeal = function(day, slot, val) {
+      if (!state.meals[day]) state.meals[day] = { breakfast:'', lunch:'', dinner:'' };
+      state.meals[day][slot] = val;
+      saveState();
+      renderHome();
+    };
+
+    // ================= SHOPPING LISTS =================
+    function renderLists() {
+      const c = document.getElementById('shoppingListContainer');
+      c.innerHTML = state.shoppingList.map(i => `
+        <div class="item-row">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;">
+            <input type="checkbox" class="chore-check" ${i.done ? 'checked' : ''} onchange="toggleListItem('${i.id}')" />
+            <span style="${i.done ? 'text-decoration:line-through;opacity:0.6;' : 'font-weight:800;'}">${escapeHtml(i.text)}</span>
+          </label>
+          <button class="btn btn-danger btn-sm" onclick="deleteListItem('${i.id}')">✕</button>
+        </div>
+      `).join('');
+    }
+    window.toggleListItem = function(id) {
+      const item = state.shoppingList.find(x => x.id === id);
+      if (item) { item.done = !item.done; saveState(); renderLists(); }
+    };
+    window.deleteListItem = function(id) {
+      state.shoppingList = state.shoppingList.filter(x => x.id !== id);
+      saveState();
+      renderLists();
+    };
+
+    // ================= NOTES WITH 24H AUTO-DECLINE =================
+    function checkNoteAutoDecline() {
+      const now = Date.now();
+      let changed = false;
+      state.notes.forEach(n => {
+        if (n.status === 'pending' && (n.readBy || []).length === 0 && (now - n.createdAt) >= 86400000) {
+          n.status = 'declined';
+          changed = true;
+        }
+      });
+      if (changed) saveState();
+    }
+
+    window.markNoteRead = function(id) {
+      const n = state.notes.find(x => x.id === id);
+      const me = getActiveMember();
+      if (!n) return;
+      if (!n.readBy) n.readBy = [];
+      if (!n.readBy.includes(me.name)) n.readBy.push(me.name);
+      n.status = 'accepted';
+      saveState();
+      showToast('✓ Marked note as read');
+      renderAll();
+    };
+
+    window.deleteNote = function(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    function renderNotes() {
+      const c = document.getElementById('notesListContainer');
+      if (!state.notes.length) { c.innerHTML = '<p class="muted-note">No pinned notes yet.</p>'; return; }
+      c.innerHTML = state.notes.map(n => {
+        const hrsLeft = Math.max(0, Math.ceil((n.createdAt + 86400000 - Date.now()) / 3600000));
+        let badge = '';
+        if (n.status === 'declined') badge = '<span class="badge badge-declined">❌ Declined (No one read in 24h)</span>';
+        else if ((n.readBy || []).length > 0) badge = `<span class="badge badge-done">✓ Read by: ${escapeHtml(n.readBy.join(', '))}</span>`;
+        else badge = `<span class="badge badge-pending">⏳ Waiting for read (${hrsLeft}h left)</span>`;
+
+        return `<div class="item-row" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${escapeHtml(n.ownerName)}</strong>
+            <button class="btn btn-danger btn-sm" onclick="deleteNote('${n.id}')">✕</button>
+          </div>
+          <p style="margin:6px 0;">${escapeHtml(n.text)}</p>
+          <div>${badge}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // ================= EVENT LISTENERS =================
+    document.getElementById('profileSelect').addEventListener('change', e => {
+      state.activeMemberId = e.target.value;
+      saveState();
+      renderAll();
     });
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
-
-    document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      state.viewMonth--;
-      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
-      saveState();
-      renderCalendar();
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
     });
 
-    document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      state.viewMonth++;
-      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+    document.getElementById('quickSpendForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.expenses.push({
+        id: 'e_' + Date.now(),
+        memberId: document.getElementById('qsMember').value,
+        category: document.getElementById('qsCategory').value,
+        amount: parseFloat(document.getElementById('qsAmount').value),
+        date: getTodayISO(),
+        note: document.getElementById('qsNote').value.trim()
+      });
+      e.target.reset();
+      launchFX('🪙');
+      showToast('🪙 Spending logged!');
       saveState();
+      renderBudget();
+    });
+
+    document.getElementById('addExpenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.expenses.push({
+        id: 'e_' + Date.now(),
+        memberId: document.getElementById('expMember').value,
+        category: document.getElementById('expCategory').value,
+        amount: parseFloat(document.getElementById('expAmount').value),
+        date: document.getElementById('expDate').value || getTodayISO(),
+        note: document.getElementById('expNote').value.trim()
+      });
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expNote').value = '';
+      launchFX('🪙');
+      showToast('🪙 Expense saved!');
+      saveState();
+      renderBudget();
+    });
+
+    document.getElementById('addCategoryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('newCatName').value.trim();
+      const limit = parseFloat(document.getElementById('newCatLimit').value);
+      if (!name || isNaN(limit)) return;
+      state.categories.push({ name, limit });
+      e.target.reset();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('budgetPrevMonth').addEventListener('click', () => {
+      const [y, m] = budgetMonthKey.split('-').map(Number);
+      const d = new Date(y, m - 2, 1);
+      budgetMonthKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      renderBudget();
+    });
+    document.getElementById('budgetNextMonth').addEventListener('click', () => {
+      const [y, m] = budgetMonthKey.split('-').map(Number);
+      const d = new Date(y, m, 1);
+      budgetMonthKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      renderBudget();
+    });
+
+    document.getElementById('addChoreForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.chores.push({
+        id: 'c_' + Date.now(),
+        title: document.getElementById('choreTitle').value.trim(),
+        assigneeId: document.getElementById('choreAssignee').value,
+        stars: parseInt(document.getElementById('choreStars').value, 10) || 10,
+        repeat: document.getElementById('choreRepeat').value,
+        time: document.getElementById('choreTime').value || '08:00',
+        status: 'todo',
+        lastCompletedDate: ''
+      });
+      e.target.reset();
+      document.getElementById('choreStars').value = 10;
+      document.getElementById('choreTime').value = '07:30';
+      showToast('🚀 Chore added!');
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('addRuleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const stars = parseInt(document.getElementById('ruleStars').value, 10);
+      const reward = document.getElementById('ruleReward').value.trim();
+      if (!stars || !reward) return;
+      state.rewardRules.push({ id: 'r_' + Date.now(), stars, reward });
+      e.target.reset();
+      showToast('🏆 Reward rule added!');
+      saveState();
+      renderChores();
+    });
+
+    document.getElementById('deductPointsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const childId = document.getElementById('deductChild').value;
+      const amount = parseInt(document.getElementById('deductAmount').value, 10);
+      const reason = document.getElementById('deductReason').value.trim();
+      const child = state.members.find(m => m.id === childId);
+      if (!child || !amount || amount < 1) return;
+      child.stars = Math.max(0, child.stars - amount);
+      state.deductions.unshift({ id: 'd_' + Date.now(), childName: child.name, amount, reason, at: new Date().toLocaleDateString('en-GB') });
+      e.target.reset();
+      document.getElementById('deductAmount').value = 5;
+      showToast(`➖ Deducted ${amount} ⭐ from ${child.name}`);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('addMemberForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const role = document.getElementById('newMemberRole').value;
+      const count = state.members.filter(m => m.role === role).length + 1;
+      state.members.push({ id: 'm_' + Date.now(), name: `${role} ${count}`, role, stars: 0 });
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('pinForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const pin = document.getElementById('newPinInput').value.trim();
+      if (pin.length < 4) { showToast('PIN must be at least 4 digits'); return; }
+      state.pin = pin;
+      e.target.reset();
+      saveState();
+      showToast('🔐 Parent PIN updated!');
+    });
+
+    document.getElementById('calPrevMonth').addEventListener('click', () => {
+      calViewDate.setMonth(calViewDate.getMonth() - 1);
+      renderCalendar();
+    });
+    document.getElementById('calNextMonth').addEventListener('click', () => {
+      calViewDate.setMonth(calViewDate.getMonth() + 1);
       renderCalendar();
     });
 
     document.getElementById('addEventForm').addEventListener('submit', e => {
       e.preventDefault();
-      const title = document.getElementById('eventTitleInput').value.trim();
-      if (!title) return;
+      const title = document.getElementById('evTitle').value.trim();
       state.events.push({
-        id: 'e' + Date.now(),
-        date: state.selectedDate,
+        id: 'ev_' + Date.now(),
         title,
-        time: document.getElementById('eventTimeInput').value,
-        person: document.getElementById('eventPersonInput').value
+        date: calSelectedDate,
+        start: document.getElementById('evStart').value,
+        end: document.getElementById('evEnd').value,
+        member: document.getElementById('evMember').value
       });
-      document.getElementById('eventTitleInput').value = '';
-      document.getElementById('eventTimeInput').value = '';
-      saveState();
-      renderCalendar();
-    });
-
-    document.getElementById('addChoreForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const title = document.getElementById('choreTitleInput').value.trim();
-      if (!title) return;
-      state.chores.push({
-        id: 'c' + Date.now(),
-        title,
-        time: document.getElementById('choreTimeInput').value,
-        assignee: document.getElementById('choreAssigneeInput').value,
-        points: Math.max(1, Number(document.getElementById('chorePointsInput').value || 10)),
-        freq: document.getElementById('choreFreqInput').value,
-        treat: document.getElementById('choreTreatInput').value.trim(),
-        done: false,
-        pendingApproval: false
-      });
-      document.getElementById('choreTitleInput').value = '';
-      document.getElementById('choreTimeInput').value = '';
-      document.getElementById('choreTreatInput').value = '';
+      e.target.reset();
+      showToast(`🪐 Event added: ${title}`);
       saveState();
       renderAll();
     });
 
-    document.getElementById('deductPointsForm').addEventListener('submit', e => {
+    document.getElementById('addListItemForm').addEventListener('submit', e => {
       e.preventDefault();
-      if (!isParentProfile()) return;
-      const member = document.getElementById('deductMemberInput').value;
-      const reason = document.getElementById('deductReasonInput').value.trim();
-      const points = Math.max(1, Number(document.getElementById('deductPointsInput').value || 0));
-      if (!reason || points <= 0) return;
-      if (!state.pointAdjustments) state.pointAdjustments = [];
-      state.pointAdjustments.unshift({
-        id: 'adj' + Date.now(),
-        member,
-        reason,
-        points,
-        date: state.selectedDate
-      });
-      document.getElementById('deductReasonInput').value = '';
-      document.getElementById('deductPointsInput').value = '5';
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById('addShoppingForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const text = document.getElementById('shoppingInput').value.trim();
+      const text = document.getElementById('listItemInput').value.trim();
       if (!text) return;
-      state.shopping.push({ id: 's' + Date.now(), text, done: false });
-      document.getElementById('shoppingInput').value = '';
+      state.shoppingList.push({ id: 's_' + Date.now(), text, done: false });
+      e.target.reset();
       saveState();
-      renderMeals();
+      renderLists();
     });
 
-    document.getElementById('addCategoryForm').addEventListener('submit', e => {
+    document.getElementById('addNoteForm').addEventListener('submit', e => {
       e.preventDefault();
-      const name = document.getElementById('catNameInput').value.trim();
-      const limit = Number(document.getElementById('catLimitInput').value || 0);
-      if (!name) return;
-      state.budgetCategories.push({ id: 'cat' + Date.now(), name, limit });
-      document.getElementById('catNameInput').value = '';
-      document.getElementById('catLimitInput').value = '';
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById('addExpenseForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const where = document.getElementById('expWhereInput').value.trim();
-      const amount = Number(document.getElementById('expAmountInput').value || 0);
-      const categoryId = document.getElementById('expCategoryInput').value;
-      if (!where || amount <= 0) return;
-      state.expenses.unshift({ id: 'ex' + Date.now(), where, amount, categoryId, date: state.selectedDate });
-      document.getElementById('expWhereInput').value = '';
-      document.getElementById('expAmountInput').value = '';
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById('homeLogExpenseForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const where = document.getElementById('homeExpWhereInput').value.trim();
-      const amount = Number(document.getElementById('homeExpAmountInput').value || 0);
-      const categoryId = document.getElementById('homeExpCategoryInput').value;
-      if (!where || amount <= 0) return;
-      state.expenses.unshift({ id: 'ex' + Date.now(), where, amount, categoryId, date: state.selectedDate });
-      document.getElementById('homeExpWhereInput').value = '';
-      document.getElementById('homeExpAmountInput').value = '';
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById('parseTextBtn').addEventListener('click', () => {
-      const text = document.getElementById('smartTextInput').value.trim();
+      const text = document.getElementById('noteText').value.trim();
       if (!text) return;
-      const person = MEMBERS.find(m => text.toLowerCase().includes(m.toLowerCase())) || 'Everyone';
-      const timeMatch = text.match(/(\d{1,2}:\d{2})/);
-      const starsMatch = text.match(/(\d+)\s*(stars?|pts?|points?)/i);
-
-      const container = document.getElementById('parsedResults');
-      if (starsMatch) {
-        container.innerHTML = `
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A] flex items-center justify-between gap-2">
-            <div><div class="font-bold">Chore: ${escapeHtml(text)}</div><div class="text-xs opacity-75">${person} · ⭐ ${starsMatch[1]}</div></div>
-            <button id="confirmParsedChore" class="comic-btn bg-[#D9531E] text-white px-3 py-1.5 text-xs font-bold">Add Chore</button>
-          </div>
-        `;
-        document.getElementById('confirmParsedChore').addEventListener('click', () => {
-          state.chores.push({ id: 'c' + Date.now(), title: text, assignee: person === 'Everyone' ? 'Rushi' : person, points: Number(starsMatch[1]), freq: 'One-off', treat: '', done: false, pendingApproval: false });
-          saveState();
-          renderAll();
-          container.innerHTML = `<p class="text-sm font-bold text-[#1E6B7B]">Added to Chores!</p>`;
-        });
-      } else {
-        container.innerHTML = `
-          <div class="border-2 border-[#1B2A4A] rounded-xl p-3 bg-[#FFF8EB] text-[#1B2A4A] flex items-center justify-between gap-2">
-            <div><div class="font-bold">Event: ${escapeHtml(text)}</div><div class="text-xs opacity-75">${state.selectedDate}${timeMatch ? ' · ' + timeMatch[1] : ''} · ${person}</div></div>
-            <button id="confirmParsedEvent" class="comic-btn bg-[#D9531E] text-white px-3 py-1.5 text-xs font-bold">Add Event</button>
-          </div>
-        `;
-        document.getElementById('confirmParsedEvent').addEventListener('click', () => {
-          state.events.push({ id: 'e' + Date.now(), date: state.selectedDate, title: text, time: timeMatch ? timeMatch[1] : '', person });
-          saveState();
-          renderCalendar();
-          container.innerHTML = `<p class="text-sm font-bold text-[#1E6B7B]">Added to Calendar!</p>`;
-        });
-      }
+      const me = getActiveMember();
+      state.notes.unshift({
+        id: 'n_' + Date.now(),
+        ownerId: me.id,
+        ownerName: me.name,
+        text,
+        createdAt: Date.now(),
+        readBy: [],
+        status: 'pending'
+      });
+      e.target.reset();
+      showToast('🌠 Note pinned for the family!');
+      saveState();
+      renderAll();
     });
 
-    // Init
-    document.getElementById('profileSelect').value = state.activeProfile;
-    updateLiveClock();
-    setInterval(updateLiveClock, 1000);
-    applyTheme();
-    applyProfilePermissions();
-    switchTab(state.activeTab);
+    // ================= INIT =================
+    updateClock();
+    setInterval(updateClock, 10000);
+    setInterval(checkChoreTimes, 30000);
+    setInterval(() => { checkNoteAutoDecline(); renderNotes(); renderGlobalAlerts(); }, 60000);
+    renderAll();
+
+    fetchLiveWeather(50.7184, -3.5339);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => fetchLiveWeather(pos.coords.latitude, pos.coords.longitude),
+        () => {}
+      );
+    }
   </script>
 </body>
 </html>
