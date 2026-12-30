@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-sky: #dff6ff;
@@ -979,6 +981,29 @@
     let calViewDate = new Date();
     let calSelectedDate = getTodayISO();
     let activeChoreBanners = [];
+    let isRemoteSync = false;
+    let db = null;
+    let docRef = null;
+
+    // Initialize Firebase Firestore for real-time cross-device sync
+    const firebaseConfig = {
+      apiKey: "AIzaSyCZE7PUq3ZXzxklkan9hHEN5o-sY-zOKUw",
+      authDomain: "family-wall-c251b.firebaseapp.com",
+      projectId: "family-wall-c251b",
+      storageBucket: "family-wall-c251b.firebasestorage.app",
+      messagingSenderId: "378373634877",
+      appId: "1:378373634877:web:1b7cf048954bbc36c22354",
+      measurementId: "G-19MSHZ78VD"
+    };
+    try {
+      if (typeof firebase !== 'undefined') {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        docRef = db.collection('familyWall').doc('sharedState');
+      }
+    } catch (e) {
+      console.warn('Firebase init skipped:', e);
+    }
 
     function loadState() {
       try {
@@ -992,6 +1017,13 @@
     }
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (docRef && !isRemoteSync) {
+        const payload = { ...state };
+        delete payload.activeMemberId; // Keep each device's selected profile independent
+        docRef.set({ ...payload, updatedAt: Date.now() }, { merge: true }).catch(err => {
+          console.warn('Cloud sync error:', err);
+        });
+      }
     }
     function getActiveMember() {
       return state.members.find(m => m.id === state.activeMemberId) || state.members[0];
@@ -1939,6 +1971,29 @@
     setInterval(checkChoreTimes, 30000);
     setInterval(() => { checkNoteAutoDecline(); renderNotes(); renderGlobalAlerts(); }, 60000);
     renderAll();
+
+    // Listen for live updates from other devices via Firestore
+    if (docRef) {
+      docRef.onSnapshot(snap => {
+        if (!snap.exists) {
+          saveState(); // Seed Firestore with initial family wall state
+          return;
+        }
+        const remote = snap.data();
+        if (!remote) return;
+        const localProfile = state.activeMemberId;
+        isRemoteSync = true;
+        state = { ...defaultState(), ...remote, activeMemberId: localProfile };
+        if (!state.members.some(m => m.id === state.activeMemberId)) {
+          state.activeMemberId = state.members[0].id;
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        isRemoteSync = false;
+      }, err => {
+        console.warn('Firestore snapshot error:', err);
+      });
+    }
 
     fetchLiveWeather(50.7184, -3.5339);
     if (navigator.geolocation) {
