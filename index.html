@@ -812,6 +812,11 @@
           <button type="submit" class="btn btn-teal">+ Add Category</button>
         </form>
       </div>
+
+      <div class="card">
+        <div class="card-title"><span>🧾 Expenses List (This Month)</span></div>
+        <div id="budgetExpensesList"></div>
+      </div>
     </section>
 
     <!-- ================= CALENDAR TAB ================= -->
@@ -1623,7 +1628,33 @@
           </div>
         </div>`;
       }).join('');
+
+      const expListEl = document.getElementById('budgetExpensesList');
+      if (expListEl) {
+        const sortedExpenses = [...monthExpenses].sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id || '').localeCompare(String(a.id || '')));
+        expListEl.innerHTML = sortedExpenses.length
+          ? sortedExpenses.map(e => {
+              const who = state.members.find(m => m.id === e.memberId);
+              return `<div class="item-row" style="flex-wrap:wrap;">
+                <div>
+                  <strong>${escapeHtml(e.category)}</strong> <span class="muted-note">· ${escapeHtml(who ? who.name : 'Parent')} · ${escapeHtml(e.date || '')}</span>
+                  ${e.note ? `<div class="muted-note">${escapeHtml(e.note)}</div>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong>£${Number(e.amount || 0).toFixed(2)}</strong>
+                  <button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">✕</button>
+                </div>
+              </div>`;
+            }).join('')
+          : '<p class="muted-note">No expenses logged for this month yet.</p>';
+      }
     }
+
+    window.deleteExpense = function(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderBudget();
+    };
 
     window.updateCategoryLimit = function(idx, val) {
       const num = parseFloat(val);
